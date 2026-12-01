@@ -1,0 +1,19 @@
+---
+# Choose which checks to run.
+# '*' enables everything, '-' disables specific groups or individual checks.
+Checks: >
+  -*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  modernize-*,
+  performance-*,
+  readability-redundant-declaration,
+  readability-identifier-naming
+
+# Configure specific behavior for checks
+CheckOptions:
+  - key: modernize-use-nullptr.NullMacros
+    value: 'NULL'
+  # Example: enforce snake_case for local variables/functions if desired,
+  # or leave default to focus purely on safety/modernization first.
+---
