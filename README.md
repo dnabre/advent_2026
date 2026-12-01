@@ -15,9 +15,9 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 
   <tr>
     <td><a href="https://adventofcode.com/2026/day/1">Day 1:  Dusty Shed </a></td>
-    <td></td>
-    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day01.c"> </a></td>
-    <td><a href="https://raw.githubusercontent.com/dnabre/advent_2026/master/Day01.c"> </a></td>
+    <td>Counting and Sorting</td>
+    <td>*<a href="https://github.com/dnabre/advent_2026/blob/master/src/day01.c"> </a></td>
+    <td>*<a href="https://raw.githubusercontent.com/dnabre/advent_2026/master/Day01.c"> </a></td>
   </tr>
 
   <tr>
