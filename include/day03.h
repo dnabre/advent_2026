@@ -17,7 +17,6 @@
 using namespace std;
 
 
-const char* information = "Advent of Code, 2026";
 
 
 

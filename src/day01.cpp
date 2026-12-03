@@ -1,4 +1,4 @@
-#include "main.h"
+#include "day03.h"
 
 #include <algorithm>
 
@@ -22,7 +22,7 @@ const string DAY_01_PART_2_ANSWER ="100606968";
 
 constexpr auto  NUM_OF_COUNTS = 3;
 
-string day01_part_1(string filename) {
+string day01_part_1(const string &filename) {
 
     // cout << "\nreading from " << filename << endl;
     ifstream in_file(filename);
@@ -42,8 +42,8 @@ string day01_part_1(string filename) {
 
     vector<int64_t> counts;
     for (auto kv: tally_map) {
-        // int64_t v = kv.first;
-        // int64_t c = kv.second;
+        int64_t v = kv.first;
+        int64_t c = kv.second;
         counts.push_back(c);
 
     }
@@ -82,8 +82,8 @@ string day01_part_1(string filename) {
 
     return  std::to_string(answer);
 }
+string day01_part_2(const string &filename){
 
-string day01_part_2(string filename) {
 
     // cout << "\nreading from " << filename << endl;
     ifstream in_file(filename);
@@ -149,7 +149,7 @@ string day01_part_2(string filename) {
 
 
 
-int main() {
+void day01() {
     std::string filename = day_01_input_file;
 
     cout <<"Advent of Code, Day 01" << endl;
@@ -182,7 +182,6 @@ int main() {
 
    cout <<"    ---------------------------------------------\n";
 
-    return 0;
 
 }
 

@@ -15,3 +15,32 @@ optional<int64_t> parse_int64(string_view s) {
     if (ec != std::errc{} || ptr != last) return std::nullopt;  // bad input, overflow, or trailing junk
     return value;
 }
+
+vector<string> array2DFromFile(string filename) {
+    vector<string> result;
+
+    ifstream in_file(filename);
+    if (!in_file) {
+        throw std::runtime_error("Unable to open file: " + filename);
+    }
+
+    string line;
+    while (getline(in_file, line)) {
+        result.push_back(line);
+    }
+    return result;
+}
+
+void print_grid(vector<string> grid) {
+    size_t height = grid.size();
+    size_t width = grid[0].size();
+    println("height: {} width: {} ", height,width);
+
+    for (size_t y = 0; y < height; y++) {
+        for (size_t x = 0; x < width; x++) {
+
+            print("{}", grid[y][x]);
+        }
+        println("");
+    }
+}

@@ -3,6 +3,7 @@
 #define ADVENT_2026_INPUT_FILES_H
 #include <string>
 
+#include <array>
 
 
 
@@ -21,6 +22,31 @@ const std::string day_02_test_p2_03_file = "inputs/2026/day_02_test_p2_03.txt";
 const std::string day_02_test_p2_04_file = "inputs/2026/day_02_test_p2_04.txt";
 
 
+
+constexpr array day_03_tests_p1{
+    pair{"inputs/2026/day_03_test_p1_01.txt", 1},
+    pair{"inputs/2026/day_03_test_p1_02.txt", 1},
+    pair{"inputs/2026/day_03_test_p1_03.txt", 1},
+    pair{"inputs/2026/day_03_test_p1_04.txt", 1},
+    pair{"inputs/2026/day_03_test_p1_05.txt", 2},
+    pair{"inputs/2026/day_03_test_p1_06.txt", 2},
+    pair{"inputs/2026/day_03_test_p1_07.txt", 2},
+    pair{"inputs/2026/day_03_test_p1_08.txt", 2},
+    pair{"inputs/2026/day_03_test_p1_09.txt", 5},
+    pair{"inputs/2026/day_03_test_p1_10.txt", 30},
+};
+
+constexpr array day_03_tests_p2{
+    pair{"inputs/2026/day_03_test_p2_01.txt", 1},
+    pair{"inputs/2026/day_03_test_p2_02.txt", 1},
+    pair{"inputs/2026/day_03_test_p2_03.txt", 1},
+    pair{"inputs/2026/day_03_test_p2_04.txt", 1},
+    pair{"inputs/2026/day_03_test_p2_05.txt", 6},
+    pair{"inputs/2026/day_03_test_p2_06.txt", 6},
+    pair{"inputs/2026/day_03_test_p2_07.txt", 5},
+    pair{"inputs/2026/day_03_test_p2_08.txt", 196},
+
+};
 
 
 const std::string day_03_test_file = "inputs/2026/day_03_test_01.txt";
