@@ -5,6 +5,5 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(advent_2026 src/main.cpp
-        include/main.h
-        include/input_files.h)
+        src/util.cpp)
 target_include_directories(advent_2026 PRIVATE include)

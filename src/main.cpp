@@ -1,200 +1,158 @@
 #include "main.h"
 
-#include <algorithm>
-#include <charconv>
+
 #include <fstream>
+#include <chrono>
 
 #include "input_files.h"
-#include <iostream>
-#include <map>
-#include <ranges>
-#include <vector>
-
-using namespace std;
-
-const string DAY_01_PART_1_ANSWER ="273992372";
-const string DAY_01_PART_2_ANSWER ="100606968";
-
-optional<int64_t> parse_int64(string_view s) {
-    while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.remove_prefix(1);
-    while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == '\r')) s.remove_suffix(1);
-    if (s.empty()) return std::nullopt;
-
-    std::int64_t value{};
-    const char* first = s.data();
-    const char* last  = s.data() + s.size();
-
-    auto [ptr, ec] = std::from_chars(first, last, value);
-    if (ec != std::errc{} || ptr != last) return std::nullopt;  // bad input, overflow, or trailing junk
-    return value;
-}
 
 
 
 
-constexpr auto  NUM_OF_COUNTS = 3;
-
-string day01_part_1(string filename) {
-
-    // cout << "\nreading from " << filename << endl;
-    ifstream in_file(filename);
-
-    // vector<int64_t> inputs;
-    // for (string line; std::getline(in_file, line);) {
-    //     int64_t n = std::stoll(line);
-    //     inputs.push_back(n);
-    //     cout << "read: " << n << endl;
-    // }
-    vector<int64_t> inputs = std::views::istream<std::int64_t>(in_file) | std::ranges::to<std::vector>();;
-
-    map<int64_t,int64_t> tally_map;
-    for (int64_t n: inputs) {
-        tally_map[n]++;
-    }
-
-    vector<int64_t> counts;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
-        counts.push_back(c);
-
-    }
-    auto begin = counts.begin();
-    auto end = counts.end();
+constexpr string_view DAY_02_PART_1_ANSWER = "3840";
+constexpr string_view DAY_02_PART_2_ANSWER = "6493";
 
 
+#define TEST
 
+constexpr string_view STATES = string_view{"roygbv"};
 
+static size_t distance(const string &program) {
 
-   std::ranges::partial_sort(begin, begin + NUM_OF_COUNTS,end, greater<int64_t>());
-
-
-
-
-    // there are definitely very many very much better ways of doing this
-
-    int64_t c1 = counts[0];
-    int64_t c2 = counts[1];
-    int64_t c3 = counts[2];
-
-    int64_t answer = 1;
-    int64_t found=0;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
-        if ((c == c1) || (c == c2) || (c == c3)) {
-            answer *= v;
-            found++;
-            if (found == 3) {break;}
+    size_t dist = 0;
+    size_t state = 0;
+    for (char ch: program) {
+        bool found = false;
+        size_t steps = 0;
+        while (!found) {
+            state = (state + 1) % STATES.length();
+            steps++;
+            if (ch == STATES[state]) { // NOLINT(*-pro-bounds-avoid-unchecked-container-access)
+                found = true;
+                dist += steps;
+            }
         }
     }
-
-
-
-
-    return  std::to_string(answer);
+    return dist;
 }
 
-string day01_part_2(string filename) {
-
-    // cout << "\nreading from " << filename << endl;
+string day02_part_1(const string &filename)  {
     ifstream in_file(filename);
-
-    // vector<int64_t> inputs;
-    // for (string line; std::getline(in_file, line);) {
-    //     int64_t n = std::stoll(line);
-    //     inputs.push_back(n);
-    //     cout << "read: " << n << endl;
-    // }
-    vector<int64_t> inputs = std::views::istream<std::int64_t>(in_file) | std::ranges::to<std::vector>();;
-
-    map<int64_t,int64_t> tally_map;
-    for (int64_t n: inputs) {
-        tally_map[n]++;
-    }
-
-    vector<int64_t> counts;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
-        counts.push_back(c);
-
-    }
-    auto begin = counts.begin();
-    auto end = counts.end();
+    string program;
+    getline(in_file, program);
+    return  to_string( distance(program));
+}
 
 
+string day02_part_2(const string& filename) {
+    string program;
+    ifstream in_file(filename);
+    getline(in_file, program);
+    multiset<char> bag(program.begin(), program.end());
 
-
-
-    std::ranges::partial_sort(begin, begin + NUM_OF_COUNTS,end);
-
-
-
-
-    // there are definitely very many very much better ways of doing this
-
-    int64_t c1 = counts[0];
-    int64_t c2 = counts[1];
-    int64_t c3 = counts[2];
-
-    int64_t answer = 1;
-    int64_t found=0;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
-        if ((c == c1) || (c == c2) || (c == c3)) {
-            answer *= v;
-            found++;
-            if (found == 3) {break;}
+    string result;
+    size_t state =0;
+    while (!bag.empty()) {
+        if (char ss = STATES[state]; bag.contains(ss)) { // NOLINT(*-pro-bounds-avoid-unchecked-container-access)
+            result.push_back(ss);
+            bag.erase(bag.find(ss));
+        } else {
+            while (!bag.contains(ss)) {
+                state = (state + STATES.length() - 1) % STATES.length();
+                ss = STATES[state]; // NOLINT(*-pro-bounds-avoid-unchecked-container-access)
+            }
         }
     }
+    return  to_string( distance(result));
 
-
-
-
-    return  std::to_string(answer);
 }
-
-
-
-
-
 
 int main() {
-    std::string filename = day_01_input_file;
+    cout << "Advent of Code, Day 02" << '\n';
+    cout << "    ---------------------------------------------" << '\n';
+    #ifdef TEST
 
-    cout <<"Advent of Code, Day 01" << endl;
-    cout <<"    ---------------------------------------------" << endl;
-    cout <<"\t part 1: ";
 
-    string answer_part_1 = day01_part_1(filename);
-    cout <<"\t " << answer_part_1 << endl;
+    {
+        auto inputs = {day_02_test_p1_01_file, day_02_test_p1_02_file,day_02_test_p1_03_file,day_02_test_p1_04_file };
+        auto targets = {16,11,30,35};
 
-    if (answer_part_1 != DAY_01_PART_1_ANSWER) {
+        for (auto [problem_file, goal] : views::zip(inputs,targets)) {
+            string a = day02_part_1(problem_file);
 
-        cout << "\n\t\tDay 1, Part 1, answer is WRONG. Expected: \"" << DAY_01_PART_1_ANSWER
-            <<"\", Received \""<< answer_part_1 << "\"" << endl << endl;
+            string line;
+            ifstream in_file(problem_file);
+            getline(in_file, line);
 
+            println("{} -> {}   correct: {}",line, a, a == to_string(goal));
+        }
     }
+    cout << "    ---------------------------------------------\n";
+    #else
+
+    cout << "\t part 1: ";
+    string filename_p1 = day_02_input_file;
+    string answer_part_1;
+    {
+
+        auto start = chrono::steady_clock::now();
+        answer_part_1 = day02_part_1(filename_p1);
+
+        auto end = chrono::steady_clock::now();
+
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
+        cout << "\t " << answer_part_1 << "\t";
+        println("Execution time: {} us", elapsed.count());
+    }
+    if (answer_part_1 != DAY_02_PART_1_ANSWER) {
+        cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_02_PART_1_ANSWER
+                << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
+    }
+#endif
+
+
+
+#ifdef TEST
+
+
+    {
+        auto inputs = {day_02_test_p2_01_file, day_02_test_p2_02_file, day_02_test_p2_03_file, day_02_test_p2_04_file};
+        auto targets = {32, 33, 55, 103};
+
+        for (auto [problem_file, goal]: views::zip(inputs, targets)) {
+            string a = day02_part_2(problem_file);
+
+            string line;
+            ifstream in_file(problem_file);
+            getline(in_file, line);
+
+            println("{} -> {}   correct: {}", line, a, a == to_string(goal));
+
+        }
+    }
+    cout << "    ---------------------------------------------\n";
+#else
+
 
     cout << "\t part 2: ";
-
-    string answer_part_2 = day01_part_2(filename);
-    cout <<"\t " << answer_part_2 << endl;
-
-    if (answer_part_2 != DAY_01_PART_2_ANSWER) {
-
-        cout << "\n\t\tDay 1, Part 2, answer is WRONG. Expected: \"" << DAY_01_PART_2_ANSWER
-          <<"\", Received \""<< answer_part_2 << "\"" << endl << endl;
-
+    string filename_p2 = day_02_input_file;
+    string answer_part_2;
+    {
+        auto start = chrono::steady_clock::now();
+        answer_part_2 = day02_part_2(filename_p2);
+        auto end = chrono::steady_clock::now();
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
+        cout << "\t " << answer_part_2 << "\t";
+        println("Execution time: {} us", elapsed.count());
     }
 
+    if (answer_part_2 != DAY_02_PART_2_ANSWER) {
+        cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_02_PART_2_ANSWER
+                << "\", Received \"" << answer_part_2 << "\"" << endl << endl;
+    }
+    cout << "    ---------------------------------------------\n";
+#endif
 
-
-   cout <<"    ---------------------------------------------\n";
 
     return 0;
-
 }
-
