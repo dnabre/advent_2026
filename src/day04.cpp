@@ -4,36 +4,83 @@
 #include <chrono>
 #include <ostream>
 #include <ranges>
-#include <unordered_set>
+#include <set>
 
 #include "input_files.h"
 
 
-constexpr string_view DAY_04_PART_1_ANSWER = "355";
-constexpr string_view DAY_04_PART_2_ANSWER = "1573";
+constexpr string_view DAY_04_PART_1_ANSWER = "7874";
+constexpr string_view DAY_04_PART_2_ANSWER = "1772";
 
 
-// #define TEST
+#define TEST
 
 constexpr string_view STATES = string_view{"roygbv"};
 
 
+
+
+static bool all_groups_resolvable(const vector<string> &groups) {
+    for (size_t col = 0; col < groups.front().size(); col++) {
+        unordered_set<char> column_chars;
+
+        for (const string &g_string: groups) {
+            column_chars.insert(g_string[col]);
+        }
+        column_chars.erase('?');
+
+        // if there are more than one options for a column, can't resolve it
+        if (column_chars.size() > 1) {
+            return false;
+        }
+    }
+    // all groups can be reduced to no more than 1 character
+    return true;
+}
+
+
+static size_t day4_part_1_line(const string &pattern) {
+    size_t n = pattern.length();
+    for (size_t repeated_length = 1; repeated_length < n; repeated_length++) {
+        vector<string> result;
+        for (size_t starting_from = 0; starting_from < pattern.size(); starting_from += repeated_length) {
+            result.push_back(pattern.substr(starting_from, repeated_length));
+            result.back().resize(n, '?');
+        }
+        vector<string> groups = std::move(result);
+        for (string g: groups) {
+            if (all_groups_resolvable(groups)) {
+                return repeated_length;
+            }
+        }
+    }
+
+    // can't reduce string, just hard code the whole thing
+    return pattern.length();
+}
+
 string day04_part_1(const string &filename) {
     ifstream in_file(filename);
 
-    vector<string> inputs = std::views::istream<string>(in_file) | std::ranges::to<std::vector>();;
-    for (string s: inputs) {
-        println("{}", s);
+    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();;
+    size_t sum = 0;
+    for (const string& s: inputs) {
+        sum +=  day4_part_1_line(s);
     }
 
-    size_t answer = 1;
-    return to_string(answer);
+    return to_string(sum);
 }
 
 
 string day04_part_2(const string &filename) {
+    ifstream in_file(filename);
 
-    size_t answer = 1;
+    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();;
+    string linked_input;
+    for (const string& s: inputs) {
+        linked_input += s;
+    }
+    size_t answer = day4_part_1_line(linked_input);
     return to_string(answer);
 }
 
@@ -42,12 +89,15 @@ bool day04_part1_test() {
     bool all_passed = true;
     {
         for (const auto &[filename, expected_result]: day_04_tests_p1) {
-            string a = day04_part_1(filename);
-            bool passed =   (a == to_string(expected_result));
+            ifstream in_file(filename);
+            string test_line;
+            getline(in_file, test_line);
+            size_t a = day4_part_1_line(test_line);
+            bool passed = (a == expected_result);
             if (passed) {
-                println("{} -> {}   correct: true", filename, a);
+                println("{}: {} -> {}   correct: true", filename, test_line, a);
             } else {
-                print("{} -> {}   correct: false \t expected: {}", filename, a, expected_result);
+                print("{}: {} -> {}   correct: false \t expected: {}", filename, test_line, a, expected_result);
                 println();
             }
             all_passed = all_passed && passed;
@@ -59,19 +109,20 @@ bool day04_part1_test() {
 
 
 bool day04_part2_test() {
+    string filename_p2 = day_04_test_file_02;
+    constexpr size_t DAY04_PART2_TEST = 16;
     bool all_passed = true;
     {
-        for (const auto &[filename, expected_result]: day_04_tests_p2) {
-            string a = day04_part_2(filename);
-            bool passed =(a == to_string(expected_result));
+            string a = day04_part_2(filename_p2);
+            bool passed = (a == to_string(DAY04_PART2_TEST));
             all_passed = all_passed && passed;
             if (passed) {
-                println("{} -> {}   correct: true", filename, a);
+                println("{} -> {}   correct: true", filename_p2, a);
             } else {
-                print("{} -> {}   correct: false \t expected: {}", filename, a, expected_result);
+                print("{} -> {}   correct: false \t expected: {}", filename_p2, a, DAY04_PART2_TEST);
                 println();
             }
-        }
+
     }
     cout << "    ---------------------------------------------\n";
     return all_passed;
@@ -89,8 +140,10 @@ void day04() {
 #else
 
     cout << "\t part 1: ";
-    // string filename_p1 = day_04_input_file;
-    string filename_p1 = day_04_test_file;
+    string filename_p1 = day_04_input_file;
+
+
+    // string filename_p1 = day_04_test_file;
     string answer_part_1;
     {
         auto start = chrono::steady_clock::now();
@@ -116,14 +169,15 @@ void day04() {
     cout << "\t part 2: ";
     string filename_p2 = day_04_input_file;
 
+
     string answer_part_2;
     {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day04_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
+        auto elapsed = chrono::duration_cast<chrono::milliseconds>(end - start);
         cout << "\t " << answer_part_2 << "\t";
-        println("Execution time: {} us", elapsed.count());
+        println("Execution time: {} ms", elapsed.count());
     }
 
     if (answer_part_2 != DAY_04_PART_2_ANSWER) {
