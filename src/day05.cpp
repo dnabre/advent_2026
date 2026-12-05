@@ -17,29 +17,32 @@ constexpr string_view DAY_05_PART_2_ANSWER = "1772";
 
 #define TEST
 
-enum class Cmd {
-    Append,
-    Multiply,
-    Divide,
-    Replace,
-    Octal,
-    BackSpace,
-};
+namespace {
+    enum class Cmd {
+        Append,
+        Multiply,
+        Divide,
+        Replace,
+        Octal,
+        BackSpace,
+    };
+}
 
 using Op = pair<Cmd, int64_t>;
 
-string to_string(Cmd cmd) {
-    switch (cmd) {
-        case Cmd::Append: return "Append";
-        case Cmd::Multiply: return "Multiply";
-        case Cmd::Divide: return "Divide";
-        case Cmd::Replace: return "Replace";
-        case Cmd::Octal: return "Octal";
-        case Cmd::BackSpace: return "BackSpace";
-    }
-}
+// static string to_string(Cmd cmd) {
+//     switch (cmd) {
+//         case Cmd::Append: return "Append";
+//         case Cmd::Multiply: return "Multiply";
+//         case Cmd::Divide: return "Divide";
+//         case Cmd::Replace: return "Replace";
+//         case Cmd::Octal: return "Octal";
+//         case Cmd::BackSpace: return "BackSpace";
+//     }
+//     return "Invalid";
+// }
 
-string to_string(Op op) {
+static string to_string(const Op &op) {
     Cmd c = op.first;
     int64_t arg = op.second;
     switch (c) {
@@ -60,35 +63,35 @@ string to_string(Op op) {
 
 
 
-Op parse_op(const string& input) {
+static Op parse_op(const string& input) {
     if (input == "[oct]") {
-        return Op(Cmd::Octal, NULL);
+        return {Cmd::Octal, NULL};
     }
     if (input=="[bksp]") {
-        return Op(Cmd::BackSpace, NULL);
+        return {Cmd::BackSpace, NULL};
     }
 
     if (input[1] == '*' ) {
         string value = input.substr(2, input.length() - 3);
         int64_t arg = stoll(value);
-        return Op(Cmd::Multiply, arg);
+        return {Cmd::Multiply, arg};
     }
 
     if (input[1] == '/' ) {
         string value = input.substr(2, input.length() - 3);
         int64_t arg = stoll(value);
-        return Op(Cmd::Divide, arg);
+        return {Cmd::Divide, arg};
     }
 
     if (input[2] == '-') {
         int64_t A = (input[1] - '0');
         int64_t B = (input[4] - '0');
         int64_t arg = (A * 10) + B;
-        return Op(Cmd::Replace, arg);
+        return {Cmd::Replace, arg};
     }
 
     string value = input.substr(1, input.length() - 2);
-    return Op(Cmd::Append, stoll(value));
+    return {Cmd::Append, stoll(value)};
 
 }
 
@@ -114,7 +117,7 @@ static vector<Op> parse_from_file(const string & raw_input) {
     return ops;
 }
 
-void print_ops(const vector<Op> & ops) {
+static void print_ops(const vector<Op> & ops) {
     print("ops: ");
     auto vs = ops | views::transform(
     [](const Op& op) {return to_string(op);}   );
@@ -122,7 +125,7 @@ void print_ops(const vector<Op> & ops) {
 }
 
 
-size_t day05_part_1_line(const string& input) {
+static int64_t day05_part_1_line(const string& input) {
     vector<Op> ops = parse_from_file(input);
 
     print_ops(ops);
