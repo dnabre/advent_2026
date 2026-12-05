@@ -15,6 +15,8 @@
 
 using namespace std;
 
+constexpr size_t ANSWER_FIELD_WIDTH = 16;
+constexpr size_t BAR_FIELD_WIDTH = 94;
 
 void day01();
 void day02();

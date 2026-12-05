@@ -1,14 +1,10 @@
 #include <algorithm>
+#include <chrono>
+#include <ostream>
+#include <ranges>
 
 #include "days.h"
 #include "util.h"
-
-#include <chrono>
-#include <map>
-#include <ostream>
-#include <ranges>
-#include <set>
-
 #include "input_files.h"
 
 
@@ -31,37 +27,6 @@ namespace {
 }
 
 using Op = pair<Cmd, int64_t>;
-
-// static string to_string(Cmd cmd) {
-//     switch (cmd) {
-//         case Cmd::Append: return "Append";
-//         case Cmd::Multiply: return "Multiply";
-//         case Cmd::Divide: return "Divide";
-//         case Cmd::Replace: return "Replace";
-//         case Cmd::Octal: return "Octal";
-//         case Cmd::BackSpace: return "BackSpace";
-//     }
-//     return "Invalid";
-// }
-
-static string to_string(const Op &op) {
-    Cmd c = op.first;
-    int64_t arg = op.second;
-    switch (c) {
-        case Cmd::Octal: return "[oct]";
-        case Cmd::BackSpace: return "[bksp]";
-        case Cmd::Append: return format("[{}]", arg);
-        case Cmd::Multiply: return format("[*{}]", arg);
-        case Cmd::Divide: return format("[/{}]", arg);
-        case Cmd::Replace: {
-            int64_t A = arg / 10;
-            int64_t B = arg % 10;
-            return format("[{}->{}]", A, B);
-        }
-
-        default: return "[Invalid]";
-    }
-}
 
 
 static Op parse_op(const string &input) {
@@ -113,40 +78,29 @@ static vector<Op> parse_from_file(const string &raw_input) {
     return ops;
 }
 
-static void print_ops(const vector<Op> &ops) {
-    // print("ops: ");
-    auto vs = ops | views::transform(
-                  [](const Op &op) { return to_string(op); });
-    println("{}", vs);
-}
 
 static int64_t replace_op(int64_t acc, int64_t A, int64_t B) {
     // doing Replace numerically instead of via string manipulation will be a lot
     // faster. I assume we'll likely be running all the ops a LOT for part 2.
     int64_t new_acc = 0;
     int64_t place_scaler = 1;
-
     do {
         int64_t digit = acc % 10;
         if (digit == A) {
             digit = B;
         }
-
         new_acc += digit * place_scaler;
         place_scaler *= 10;
         acc /= 10;
     } while (acc > 0);
-
     return new_acc;
 }
-
 
 static int64_t oct_op(int64_t acc) {
     // like replace_op, could use standard string<->integer functions to convert bases
     // but the intermediate string would add overhead
     int64_t new_acc = 0;
     int64_t place_scaler = 1;
-
     do {
         new_acc += (acc % 8) * place_scaler;
         place_scaler *= 10;
@@ -156,9 +110,8 @@ static int64_t oct_op(int64_t acc) {
 }
 
 
-int64_t run_op(const Op &op, int64_t acc) {
+static int64_t run_op(const Op &op, int64_t acc) {
     int64_t arg = op.second;
-
     switch (op.first) {
         case Cmd::Append:
             return (acc * 10) + arg;
@@ -177,23 +130,15 @@ int64_t run_op(const Op &op, int64_t acc) {
         }
         case Cmd::Octal:
             return oct_op(acc);
-
         case Cmd::BackSpace: {
             return acc / 10;
         }
     }
-}
-
-static int64_t evaluate_step(const vector<Op> &ops) {
-    int64_t acc = 0;
-    for (Op op: ops) {
-        acc = run_op(op, acc);
-    }
-    return acc;
+    return NULL;
 }
 
 
-static std::vector<std::vector<Op> > generate(const std::vector<Op> &ops) {
+static vector<vector<Op> > generate(const vector<Op> &ops) {
     vector<vector<Op> > possible_seqs;
     vector<Op> sequence;
 
@@ -216,37 +161,14 @@ static std::vector<std::vector<Op> > generate(const std::vector<Op> &ops) {
     return possible_seqs;
 }
 
-static void generate_sequences(
-    const std::vector<Op> &ops,
-    std::vector<Op> &current,
-    std::vector<std::vector<Op> > &all_sequences,
-    int remaining) {
-    if (!current.empty())
-        all_sequences.push_back(current);
 
-    if (remaining == 0)
-        return;
-
-    for (const Op &op: ops) {
-        current.push_back(op);
-        generate_sequences(ops, current, all_sequences, remaining - 1);
-        current.pop_back();
-    }
-}
-
-unordered_set<int64_t> generate_part2(const std::vector<Op> &ops) {
-
+static unordered_set<int64_t> generate_part2(const vector<Op> &ops) {
     unordered_set<int64_t> values;
     values.insert(0);
-    std::vector<std::vector<Op> > all_sequences;
-    std::vector<Op> current;
+    vector<vector<Op> > all_sequences;
+    vector<Op> current;
     bool changed = true;
     while (changed) {
-        changed=false;
-        // println("top of loop. values.size(): {}", values.size());
-        // if (values.size() < 15) {
-        //     println("\tvalues: {}", values);
-        // }
         changed = false;
         for (const Op &op: ops) {
             for (int64_t v: values) {
@@ -258,16 +180,14 @@ unordered_set<int64_t> generate_part2(const std::vector<Op> &ops) {
                     continue;
                 }
                 values.insert(new_value);
-                changed=true;
+                changed = true;
             }
         }
     }
-
     return values;
 }
 
-
-static int64_t evalute_seq(const vector<Op> &op_list) {
+static int64_t evaluate_seq(const vector<Op> &op_list) {
     int64_t acc = 0;
     for (Op op: op_list) {
         acc = run_op(op, acc);
@@ -275,43 +195,15 @@ static int64_t evalute_seq(const vector<Op> &op_list) {
     return acc;
 }
 
-
 static int64_t day05_part_1_line(const string &input) {
     vector<Op> ops = parse_from_file(input);
 
-    std::vector<std::vector<Op> > poss = generate(ops);
+    vector<vector<Op> > poss = generate(ops);
     unordered_set<int64_t> values;
-    map<int64_t, vector<Op>*> r_map;
-    for (vector<Op> op_list: poss) {
-        int64_t acc = evalute_seq(op_list);
+    for (const vector<Op> &op_list: poss) {
+        int64_t acc = evaluate_seq(op_list);
         values.insert(acc);
-
     }
-
-    int64_t sum=0;
-    for (int64_t v : values) {
-        sum += v;
-    }
-    return sum;
-}
-
-static int64_t day05_part_2_line(const string &input) {
-    vector<Op> ops = parse_from_file(input);
-    println("jumping to generate_part2(ops)");
-    unordered_set<int64_t> values = generate_part2(ops);
-
-    // print_ops(ops);
-    // println("------------------------------------------");
-    // std::vector<std::vector<Op> > poss = generate(ops);
-    // unordered_set<int64_t> values;
-
-    // for (vector<Op> op_list: poss) {
-    //     int64_t acc = evalute_seq(op_list);
-    //     values.insert(acc);
-    //
-    // }
-    // println("------------------------------------------");
-    // println("found {} possibles sequences", poss.size());
 
     int64_t sum = 0;
     for (int64_t v: values) {
@@ -320,6 +212,15 @@ static int64_t day05_part_2_line(const string &input) {
     return sum;
 }
 
+static int64_t day05_part_2_line(const string &input) {
+    vector<Op> ops = parse_from_file(input);
+    unordered_set<int64_t> values = generate_part2(ops);
+    int64_t sum = 0;
+    for (int64_t v: values) {
+        sum += v;
+    }
+    return sum;
+}
 
 string day05_part_1(const string &filename) {
     ifstream in_file(filename);
@@ -329,9 +230,10 @@ string day05_part_1(const string &filename) {
     return to_string(result);
 }
 
-
 string day05_part_2(const string &filename) {
     /*
+     * [edit] Side note - this approached work, was much less code and processing
+     *
      *  For part 2 we let an unlimited number of buttons be pressed.
      *
      *  The main limitation to keep from going on forever to is to stop expanding a sequence
@@ -351,7 +253,6 @@ string day05_part_2(const string &filename) {
      *  that evaluate to the same thing are operationally identical. So we just need to carry a set of
      *  discovered values, and see the effect of applying an op to every value in it.
      */
-
 
     ifstream in_file(filename);
     string input;
@@ -400,31 +301,32 @@ bool day05_part2_test() {
 }
 
 void day05() {
-    cout << "Advent of Code, Day 05" << '\n';
-    cout << "    ---------------------------------------------" << '\n';
+    cout << "Advent of Code, Day 05" << endl << endl;
 
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------";
+    cout << endl;
 
 #ifdef TEST
 
     day05_part1_test();
 
 #else
-
-    cout << "\t part 1: ";
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 1: ";
     string filename_p1 = day_05_input_file;
-
-
-    // string filename_p1 = day_05_test_file;
     string answer_part_1;
     {
         auto start = chrono::steady_clock::now();
         answer_part_1 = day05_part_1(filename_p1);
-
         auto end = chrono::steady_clock::now();
-
         auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout << "\t " << answer_part_1 << "\t";
-        println("Execution time: {} μs", elapsed.count());
+
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_1;
+        cout.width(ANSWER_FIELD_WIDTH * 2);
+        cout << std::right << "Execution time: ";
+        println("{} μs", elapsed.count());
     }
     if (answer_part_1 != DAY_05_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_05_PART_1_ANSWER
@@ -432,29 +334,36 @@ void day05() {
     }
 #endif
 
-
 #ifdef TEST
+
     day05_part2_test();
 
 #else
-    cout << "\t part 2: ";
+
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 2: ";
     string filename_p2 = day_05_input_file;
-
-
     string answer_part_2;
     {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day05_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout << "\t " << answer_part_2 << "\t";
-        println("Execution time: {} μs", elapsed.count());
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start); // cout << "\t ";
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_2;
+        cout.width(ANSWER_FIELD_WIDTH * 2);
+        cout << std::right << "Execution time: ";
+        println("{} μs", elapsed.count());
     }
 
     if (answer_part_2 != DAY_05_PART_2_ANSWER) {
         cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_05_PART_2_ANSWER
                 << "\", Received \"" << answer_part_2 << "\"" << endl << endl;
     }
-    cout << "    ---------------------------------------------\n";
+
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------"
+            << endl;
+
 #endif
 }
