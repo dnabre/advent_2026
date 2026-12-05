@@ -13,10 +13,11 @@
 
 
 constexpr string_view DAY_05_PART_1_ANSWER = "21665";
-constexpr string_view DAY_05_PART_2_ANSWER = "1772";
+constexpr string_view DAY_05_PART_2_ANSWER = "40020712";
 
+constexpr int64_t MAX_DISPLAY_VALUE = 9999;
 
-#define TEST
+// #define TEST
 
 namespace {
     enum class Cmd {
@@ -215,30 +216,77 @@ static std::vector<std::vector<Op> > generate(const std::vector<Op> &ops) {
     return possible_seqs;
 }
 
-static int64_t evalute_seq(const vector<Op>& op_list) {
-    int64_t acc=0;
-    for (Op op : op_list) {
+static void generate_sequences(
+    const std::vector<Op> &ops,
+    std::vector<Op> &current,
+    std::vector<std::vector<Op> > &all_sequences,
+    int remaining) {
+    if (!current.empty())
+        all_sequences.push_back(current);
+
+    if (remaining == 0)
+        return;
+
+    for (const Op &op: ops) {
+        current.push_back(op);
+        generate_sequences(ops, current, all_sequences, remaining - 1);
+        current.pop_back();
+    }
+}
+
+unordered_set<int64_t> generate_part2(const std::vector<Op> &ops) {
+
+    unordered_set<int64_t> values;
+    values.insert(0);
+    std::vector<std::vector<Op> > all_sequences;
+    std::vector<Op> current;
+    bool changed = true;
+    while (changed) {
+        changed=false;
+        // println("top of loop. values.size(): {}", values.size());
+        // if (values.size() < 15) {
+        //     println("\tvalues: {}", values);
+        // }
+        changed = false;
+        for (const Op &op: ops) {
+            for (int64_t v: values) {
+                int64_t new_value = run_op(op, v);
+                if ((v == new_value) || values.contains((new_value))) {
+                    continue;
+                }
+                if (new_value > MAX_DISPLAY_VALUE) {
+                    continue;
+                }
+                values.insert(new_value);
+                changed=true;
+            }
+        }
+    }
+
+    return values;
+}
+
+
+static int64_t evalute_seq(const vector<Op> &op_list) {
+    int64_t acc = 0;
+    for (Op op: op_list) {
         acc = run_op(op, acc);
     }
     return acc;
 }
 
+
 static int64_t day05_part_1_line(const string &input) {
     vector<Op> ops = parse_from_file(input);
 
-    // print_ops(ops);
-    // println("------------------------------------------");
     std::vector<std::vector<Op> > poss = generate(ops);
     unordered_set<int64_t> values;
     map<int64_t, vector<Op>*> r_map;
     for (vector<Op> op_list: poss) {
         int64_t acc = evalute_seq(op_list);
         values.insert(acc);
-        // print("{}:\t", acc);
-        // print_ops(op_list);
+
     }
-    // println("------------------------------------------");
-    // println("found {} possibles sequences", poss.size());
 
     int64_t sum=0;
     for (int64_t v : values) {
@@ -249,28 +297,28 @@ static int64_t day05_part_1_line(const string &input) {
 
 static int64_t day05_part_2_line(const string &input) {
     vector<Op> ops = parse_from_file(input);
+    println("jumping to generate_part2(ops)");
+    unordered_set<int64_t> values = generate_part2(ops);
 
     // print_ops(ops);
     // println("------------------------------------------");
-    std::vector<std::vector<Op> > poss = generate(ops);
-    unordered_set<int64_t> values;
-    map<int64_t, vector<Op>*> r_map;
-    for (vector<Op> op_list: poss) {
-        int64_t acc = evalute_seq(op_list);
-        values.insert(acc);
-        // print("{}:\t", acc);
-        // print_ops(op_list);
-    }
+    // std::vector<std::vector<Op> > poss = generate(ops);
+    // unordered_set<int64_t> values;
+
+    // for (vector<Op> op_list: poss) {
+    //     int64_t acc = evalute_seq(op_list);
+    //     values.insert(acc);
+    //
+    // }
     // println("------------------------------------------");
     // println("found {} possibles sequences", poss.size());
 
-    int64_t sum=0;
-    for (int64_t v : values) {
+    int64_t sum = 0;
+    for (int64_t v: values) {
         sum += v;
     }
     return sum;
 }
-
 
 
 string day05_part_1(const string &filename) {
@@ -283,7 +331,6 @@ string day05_part_1(const string &filename) {
 
 
 string day05_part_2(const string &filename) {
-
     /*
      *  For part 2 we let an unlimited number of buttons be pressed.
      *
@@ -368,7 +415,8 @@ void day05() {
 
 
     // string filename_p1 = day_05_test_file;
-    string answer_part_1; {
+    string answer_part_1;
+    {
         auto start = chrono::steady_clock::now();
         answer_part_1 = day05_part_1(filename_p1);
 
@@ -393,7 +441,8 @@ void day05() {
     string filename_p2 = day_05_input_file;
 
 
-    string answer_part_2; {
+    string answer_part_2;
+    {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day05_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
