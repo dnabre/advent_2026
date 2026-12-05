@@ -183,7 +183,7 @@ int64_t run_op(const Op &op, int64_t acc) {
     }
 }
 
-static int64_t process(const vector<Op> &ops) {
+static int64_t evaluate_step(const vector<Op> &ops) {
     int64_t acc = 0;
     for (Op op: ops) {
         acc = run_op(op, acc);
@@ -215,25 +215,30 @@ static std::vector<std::vector<Op> > generate(const std::vector<Op> &ops) {
     return possible_seqs;
 }
 
+static int64_t evalute_seq(const vector<Op>& op_list) {
+    int64_t acc=0;
+    for (Op op : op_list) {
+        acc = run_op(op, acc);
+    }
+    return acc;
+}
+
 static int64_t day05_part_1_line(const string &input) {
     vector<Op> ops = parse_from_file(input);
 
-    print_ops(ops);
-    println("------------------------------------------");
+    // print_ops(ops);
+    // println("------------------------------------------");
     std::vector<std::vector<Op> > poss = generate(ops);
     unordered_set<int64_t> values;
     map<int64_t, vector<Op>*> r_map;
     for (vector<Op> op_list: poss) {
-        int64_t acc=0;
-        for (Op op : op_list) {
-            acc = run_op(op, acc);
-        }
+        int64_t acc = evalute_seq(op_list);
         values.insert(acc);
         // print("{}:\t", acc);
         // print_ops(op_list);
     }
-    println("------------------------------------------");
-    println("found {} possibles sequences", poss.size());
+    // println("------------------------------------------");
+    // println("found {} possibles sequences", poss.size());
 
     int64_t sum=0;
     for (int64_t v : values) {
@@ -253,6 +258,29 @@ string day05_part_1(const string &filename) {
 
 
 string day05_part_2(const string &filename) {
+
+    /*
+     *  For part 2 we let an unlimited number of buttons be pressed.
+     *
+     *  The main limitation to keep from going on forever to is to stop expanding a sequence
+     *  if adding an operators would increase its value beyond 9999 (four digits).
+     *
+     *  In order to do this cut off, we need to keep a running value for every sequence. So
+     *  we can compare its value up to this point with the value after adding an operator.
+     *  If the change will push it over 9999, we discard the new sequence - stopping a branch
+     *  from expanding.
+     *
+     *  While not explicitly laid out, since we only care about finding distinct values (or more
+     *  precisely their sum), we don't care about a new sequence that has the same value as its
+     *  parent. A special case of this is when it evaluates to zero. This implicit restriction
+     *  keep us from generating an infinite run of [bksp].
+     *
+     *  This may yield a big simplification of the algorithm. A two op sequence and 2,000 op sequence,
+     *  that evaluate to the same thing are operationally identical. So we just need to carry a set of
+     *  discovered values, and see the effect of applying an op to every value in it.
+     */
+
+
     ifstream in_file(filename);
     string input;
     getline(in_file, input);
