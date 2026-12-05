@@ -42,9 +42,9 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/5">Day 5:</a></td>
-    <td> </td>
-    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day05.cpp"> </a></td>
+    <td><a href="https://adventofcode.com/2026/day/5">Day 5: Rhythmic Factory</a></td>
+    <td> Combinatorics</td>
+    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day05.cpp">* </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day05.cpp"> </a></td>
   </tr>
 
