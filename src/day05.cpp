@@ -16,7 +16,7 @@ constexpr string_view DAY_05_PART_1_ANSWER = "21665";
 constexpr string_view DAY_05_PART_2_ANSWER = "1772";
 
 
-// #define TEST
+#define TEST
 
 namespace {
     enum class Cmd {
@@ -247,6 +247,31 @@ static int64_t day05_part_1_line(const string &input) {
     return sum;
 }
 
+static int64_t day05_part_2_line(const string &input) {
+    vector<Op> ops = parse_from_file(input);
+
+    // print_ops(ops);
+    // println("------------------------------------------");
+    std::vector<std::vector<Op> > poss = generate(ops);
+    unordered_set<int64_t> values;
+    map<int64_t, vector<Op>*> r_map;
+    for (vector<Op> op_list: poss) {
+        int64_t acc = evalute_seq(op_list);
+        values.insert(acc);
+        // print("{}:\t", acc);
+        // print_ops(op_list);
+    }
+    // println("------------------------------------------");
+    // println("found {} possibles sequences", poss.size());
+
+    int64_t sum=0;
+    for (int64_t v : values) {
+        sum += v;
+    }
+    return sum;
+}
+
+
 
 string day05_part_1(const string &filename) {
     ifstream in_file(filename);
@@ -284,14 +309,14 @@ string day05_part_2(const string &filename) {
     ifstream in_file(filename);
     string input;
     getline(in_file, input);
-    int64_t result = day05_part_1_line(input);
+    int64_t result = day05_part_2_line(input);
     return to_string(result);
 }
 
 bool day05_part1_test() {
     bool all_passed = true;
     {
-        string filename = day_05_test_file;
+        string filename = day_05_test_file_01;
         string a = day05_part_1(filename);
         size_t expected_result = 4268;
         bool passed = (a == to_string(expected_result));
@@ -311,9 +336,9 @@ bool day05_part1_test() {
 bool day05_part2_test() {
     bool all_passed = true;
     {
-        string filename = day_05_test_file;
+        string filename = day_05_test_file_02;
         string a = day05_part_2(filename);
-        size_t expected_result = 4268;
+        size_t expected_result = 35332647;
         bool passed = (a == to_string(expected_result));
         if (passed) {
             println("{}: -> {}   correct: true", filename, a);
