@@ -1,4 +1,4 @@
-#include "day03.h"
+#include "days.h"
 
 #include <algorithm>
 

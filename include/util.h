@@ -5,8 +5,8 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
-#include "day03.h"
-
+#include "days.h"
+#include <vector>
 using namespace std;
 optional<int64_t> parse_int64(std::string_view s);
 

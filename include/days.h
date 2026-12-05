@@ -3,12 +3,24 @@
 #ifndef ADVENT_2026_DAYS_H
 #define ADVENT_2026_DAYS_H
 #include <string>
+#include <charconv>
+#include <fstream>
+#include <ostream>
+#include <chrono>
+#include <iostream>
+#include <ostream>
+#include <unordered_set>
+
+
+
 using namespace std;
 
 
 void day01();
 void day02();
 void day03();
+void day04();
+
 string day01_part_1(const string &);
 string day01_part_2(const string &);
 
@@ -17,4 +29,13 @@ string day02_part_2(const string &);
 
 string day03_part_1(const string &);
 string day03_part_2(const string &);
+bool day03_part1_test();
+bool day03_part2_test();
+
+string day04_part_1(const string &);
+string day04_part_2(const string &);
+bool day04_part1_test();
+bool day04_part2_test();
+
+
 #endif //ADVENT_2026_DAYS_H
