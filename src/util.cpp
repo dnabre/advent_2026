@@ -16,7 +16,7 @@ optional<int64_t> parse_int64(string_view s) {
     return value;
 }
 
-vector<string> array2DFromFile(string filename) {
+vector<string> array2DFromFile(const string &filename) {
     vector<string> result;
 
     ifstream in_file(filename);
@@ -43,4 +43,16 @@ void print_grid(vector<string> grid) {
         }
         println("");
     }
+}
+
+vector<string> split(const string &input, char delimiter){
+    vector<string> parts;
+    stringstream ss(input);
+    string part;
+
+    while (getline(ss, part, '[')) {
+        parts.push_back(part);
+    }
+
+    return parts;
 }
