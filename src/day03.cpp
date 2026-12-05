@@ -160,7 +160,7 @@ void day03() {
 
         auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
         cout << "\t " << answer_part_1 << "\t";
-        println("Execution time: {} us", elapsed.count());
+        println("Execution time: {} μs", elapsed.count());
     }
     if (answer_part_1 != DAY_03_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_03_PART_1_ANSWER
@@ -182,7 +182,7 @@ void day03() {
         auto end = chrono::steady_clock::now();
         auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
         cout << "\t " << answer_part_2 << "\t";
-        println("Execution time: {} us", elapsed.count());
+        println("Execution time: {} μs", elapsed.count());
     }
 
     if (answer_part_2 != DAY_03_PART_2_ANSWER) {

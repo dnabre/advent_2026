@@ -13,7 +13,7 @@ constexpr string_view DAY_04_PART_1_ANSWER = "7874";
 constexpr string_view DAY_04_PART_2_ANSWER = "1772";
 
 
-#define TEST
+// #define TEST
 
 constexpr string_view STATES = string_view{"roygbv"};
 
@@ -38,8 +38,9 @@ static bool all_groups_resolvable(const vector<string> &groups) {
     return true;
 }
 
-
-static size_t day4_part_1_line(const string &pattern) {
+/*
+static size_t day4_part_1_line_slow(const string &pattern) {
+    // original very slow version
     size_t n = pattern.length();
     for (size_t repeated_length = 1; repeated_length < n; repeated_length++) {
         vector<string> result;
@@ -54,10 +55,43 @@ static size_t day4_part_1_line(const string &pattern) {
             }
         }
     }
-
     // can't reduce string, just hard code the whole thing
     return pattern.length();
 }
+*/
+
+static bool test_pattern_length(const string & input, size_t length) {
+    for (size_t idx_of_rest=0; idx_of_rest < length; idx_of_rest++) {
+        char ch = NULL;
+        for (size_t idx=idx_of_rest; idx < input.size(); idx += length) {
+            if (input[idx] != '?') {
+                if (ch == NULL) {
+                ch = input[idx];
+                } else if (ch != input[idx]) {
+                    return false;
+                }
+            }
+        }
+
+    }
+    return true;
+}
+
+static size_t day4_part_1_line(const string &pattern) {
+    /* fast replacement for day4_part_1_line_slow
+     * Same basic algorithm - just keep all the data side of the original string itself
+     */
+
+    for (size_t i=1; i < pattern.length(); i++) {
+        if (test_pattern_length(pattern,i)) {
+            return i;
+        }
+
+    }
+    return pattern.length();
+}
+
+
 
 string day04_part_1(const string &filename) {
     ifstream in_file(filename);
@@ -110,10 +144,10 @@ bool day04_part1_test() {
 
 bool day04_part2_test() {
     string filename_p2 = day_04_test_file_02;
-    constexpr size_t DAY04_PART2_TEST = 16;
     bool all_passed = true;
     {
-            string a = day04_part_2(filename_p2);
+        constexpr size_t DAY04_PART2_TEST = 16;
+        string a = day04_part_2(filename_p2);
             bool passed = (a == to_string(DAY04_PART2_TEST));
             all_passed = all_passed && passed;
             if (passed) {
@@ -153,7 +187,7 @@ void day04() {
 
         auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
         cout << "\t " << answer_part_1 << "\t";
-        println("Execution time: {} us", elapsed.count());
+        println("Execution time: {} μs", elapsed.count());
     }
     if (answer_part_1 != DAY_04_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_04_PART_1_ANSWER
@@ -175,9 +209,9 @@ void day04() {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day04_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::milliseconds>(end - start);
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
         cout << "\t " << answer_part_2 << "\t";
-        println("Execution time: {} ms", elapsed.count());
+        println("Execution time: {} μs", elapsed.count());
     }
 
     if (answer_part_2 != DAY_04_PART_2_ANSWER) {

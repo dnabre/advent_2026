@@ -106,7 +106,7 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 |         | Day by Day Notes                                                                                                                                                                                                                  |
 |---------|:-------------------------------------------------------------------------------------------------------------------------|
 | Day 1  |  Due too poor toolchain issues, I have tossed the plan to use modules  |
-| Day 4       |  Solution is slow, Part 2 in particular is extremely slow (10+ sec)                                                                       |
+| Day 4       |  Solution is slow, Part 2 in particular is extremely slow (10+ sec). Fixed - but not as readable                                                                   |
 
 ---------------------------
 
