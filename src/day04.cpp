@@ -42,10 +42,10 @@ static size_t day4_part_1_line_slow(const string &pattern) {
 
 static bool test_pattern_length(const string & input, size_t length) {
     for (size_t idx_of_rest=0; idx_of_rest < length; idx_of_rest++) {
-        char ch = NULL;
+        char ch = 0;
         for (size_t idx=idx_of_rest; idx < input.size(); idx += length) {
             if (input[idx] != '?') {
-                if (ch == NULL) {
+                if (ch == 0) {
                 ch = input[idx];
                 } else if (ch != input[idx]) {
                     return false;
