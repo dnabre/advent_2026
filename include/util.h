@@ -8,7 +8,12 @@
 #include "days.h"
 #include <vector>
 using namespace std;
-optional<int64_t> parse_int64(std::string_view s);
+
+
+int64_t parse_int64(string_view s) ;
+int32_t parse_int32(string_view s) ;
+
+
 
 vector<string> array2DFromFile(const string&);
 
@@ -29,7 +34,7 @@ void print_grid(const Grid& grid) {
 
 
 vector<string> split(const string &input, char delimiter);
-
-
-int64_t isqrt(int64_t);
+int32_t int32_t_sqrt(int32_t);
+int32_t int32_t_sqrt_size_t(const size_t n);
+size_t size_t_sqrt(size_t);
 #endif //ADVENT_2026_UTIL_H

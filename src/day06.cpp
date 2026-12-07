@@ -59,7 +59,7 @@ static Point orient(Point p, uint8_t variant) {
     int32_t second = swap_axes ? row : col;
     first = flip_first ? -first : first;
     second = flip_second ? -second : second;
-    return Point(first, second);
+    return {first, second};
 }
 string day06_part_1(const string &filename) {
     ifstream in_file(filename);
@@ -71,24 +71,24 @@ string day06_part_1(const string &filename) {
     for (const string &ln: inputs) {
         auto dash = ln.find('-');
         string node_name = ln.substr(0, dash);
-        label node_label = stoll(node_name);
+        label node_label = parse_int32(node_name);
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
         for (string p: parts) {
-            label n = stoll(p);
+            label n = parse_int32(p);
             nodes.insert(n);
         }
     }
     for (string ln: inputs) {
         size_t dash = ln.find('-');
         string node_name = ln.substr(0, dash);
-        label node_label = stoll(node_name);
+        label node_label = parse_int32(node_name);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
         set<label> adj;
         for (string p: parts) {
-            label n = stoll(p);
+            label n = parse_int32(p);
             g[node_label].insert(n);
             g[n].insert(node_label);
             pair<label, label> e1(n, node_label);
@@ -149,12 +149,12 @@ string day06_part_2(const string &filename) {
     for (string ln: inputs) {
         auto dash = ln.find('-');
         string node_name = ln.substr(0, dash);
-        label node_label = stoll(node_name);
+        label node_label = parse_int32(node_name);
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
         for (string p: parts) {
-            label n = stoll(p);
+            label n = parse_int32(p);
             nodes.insert(n);
         }
     }
@@ -164,12 +164,12 @@ string day06_part_2(const string &filename) {
     for (string ln: inputs) {
         size_t dash = ln.find('-');
         string node_name = ln.substr(0, dash);
-        label node_label = stoll(node_name);
+        label node_label = parse_int32(node_name);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
         set<label> adj;
         for (string p: parts) {
-            label n = stoll(p);
+            label n = parse_int32(p);
             // g[node_label].insert(n);
             g[node_label].push_back(n);
             // g[n].insert(node_label);
@@ -180,8 +180,8 @@ string day06_part_2(const string &filename) {
             edges.insert(e2);
         }
     }
-    size_t height = sqrt(nodes.size());
-    size_t width = sqrt(nodes.size());
+    label height = int32_t_sqrt_size_t(nodes.size());
+    label width = int32_t_sqrt_size_t(nodes.size());
     vector<vector<label> > grid(height, vector<label>(width, 0));
     map<label, Point> graph;
     set<label> placed;
@@ -199,7 +199,7 @@ string day06_part_2(const string &filename) {
     set_point(upper_left, 0, 0, placed, graph, grid, g);
     set_point(g[upper_left][1], 1, 0, placed, graph, grid, g);
     set_point(g[upper_left][0], 0, 1, placed, graph, grid, g);
-    for (size_t x = 2; x < width - 1; x++) {
+    for (label x = 2; x < width - 1; x++) {
         if (grid[0][x] != 0) {
             continue;
         }
@@ -215,7 +215,7 @@ string day06_part_2(const string &filename) {
             break;
         }
     }
-    for (size_t y = 2; y < height - 1; y++) {
+    for (label y = 2; y < height - 1; y++) {
         if (grid[y][0] != 0) {
             continue;
         }
@@ -267,15 +267,14 @@ string day06_part_2(const string &filename) {
             break;
         }
     }
-    for (size_t x = 1; x < width; x++) {
-        for (size_t y = 1; y < height; y++) {
+    for (label x = 1; x < width; x++) {
+        for (label y = 1; y < height; y++) {
             label up = grid[y - 1][x];
             label left = grid[y][x - 1];
             if ((up == 0) || (left == 0)) {
                 return "error";
             }
-            for (label u: g[up]) {
-                bool found = false;
+            for (label u: g[up]) {found = false;
                 for (label v: g[left]) {
                     if (u == v) {
                         if (placed.contains(v) || placed.contains(u)) {
@@ -309,10 +308,9 @@ string day06_part_2(const string &filename) {
             return Point{p.row + d_row, p.col + d_col};
         };
         bool pass_all = true;
-        for (size_t a = 0; a < anchors.size(); a++) {
-            auto [target_id, target_row, target_col] = anchors[a];
-            Point a_o = place(target_id);
-            pass_all = pass_all && (a_o.row == target_row && a_o.col == target_col);
+        for (auto [a_target_id, a_target_row, a_target_col] : anchors) {
+            Point a_o = place(a_target_id);
+            pass_all = pass_all && (a_o.row == a_target_row && a_o.col == a_target_col);
 
             auto p_t = place(TARGET_LOCATION);
             last_row = p_t.row;
