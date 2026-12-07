@@ -30,4 +30,6 @@ void print_grid(const Grid& grid) {
 
 vector<string> split(const string &input, char delimiter);
 
+
+int64_t isqrt(int64_t);
 #endif //ADVENT_2026_UTIL_H

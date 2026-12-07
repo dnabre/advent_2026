@@ -12,8 +12,8 @@
 
 using namespace std;
 
-const string DAY_01_PART_1_ANSWER ="273992372";
-const string DAY_01_PART_2_ANSWER ="100606968";
+constexpr string DAY_01_PART_1_ANSWER ="273992372";
+constexpr string DAY_01_PART_2_ANSWER ="100606968";
 
 
 
@@ -24,26 +24,17 @@ constexpr auto  NUM_OF_COUNTS = 3;
 
 string day01_part_1(const string &filename) {
 
-    // cout << "\nreading from " << filename << endl;
     ifstream in_file(filename);
-
-    // vector<int64_t> inputs;
-    // for (string line; std::getline(in_file, line);) {
-    //     int64_t n = std::stoll(line);
-    //     inputs.push_back(n);
-    //     cout << "read: " << n << endl;
-    // }
     vector<int64_t> inputs = std::views::istream<std::int64_t>(in_file) | std::ranges::to<std::vector>();
-
     map<int64_t,int64_t> tally_map;
     for (int64_t n: inputs) {
         tally_map[n]++;
     }
 
     vector<int64_t> counts;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
+    for (int64_t val: tally_map | views::values) {
+        // int64_t v = kv.first;
+        int64_t c = val;
         counts.push_back(c);
 
     }
@@ -54,11 +45,7 @@ string day01_part_1(const string &filename) {
 
 
 
-   std::ranges::partial_sort(begin, begin + NUM_OF_COUNTS,end, greater<int64_t>());
-
-
-
-
+    std::ranges::partial_sort(begin, begin + NUM_OF_COUNTS, end, greater<>());
     // there are definitely very many very much better ways of doing this
 
     int64_t c1 = counts[0];
@@ -102,9 +89,8 @@ string day01_part_2(const string &filename){
     }
 
     vector<int64_t> counts;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
+    for (int64_t val: tally_map | views::values) {
+        int64_t c = val;
         counts.push_back(c);
 
     }
@@ -128,9 +114,7 @@ string day01_part_2(const string &filename){
 
     int64_t answer = 1;
     int64_t found=0;
-    for (auto kv: tally_map) {
-        int64_t v = kv.first;
-        int64_t c = kv.second;
+    for (auto [v, c]: tally_map) {
         if ((c == c1) || (c == c2) || (c == c3)) {
             answer *= v;
             found++;

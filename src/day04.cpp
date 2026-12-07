@@ -18,26 +18,6 @@ constexpr string_view DAY_04_PART_2_ANSWER = "1772";
 constexpr string_view STATES = string_view{"roygbv"};
 
 
-
-
-static bool all_groups_resolvable(const vector<string> &groups) {
-    for (size_t col = 0; col < groups.front().size(); col++) {
-        unordered_set<char> column_chars;
-
-        for (const string &g_string: groups) {
-            column_chars.insert(g_string[col]);
-        }
-        column_chars.erase('?');
-
-        // if there are more than one options for a column, can't resolve it
-        if (column_chars.size() > 1) {
-            return false;
-        }
-    }
-    // all groups can be reduced to no more than 1 character
-    return true;
-}
-
 /*
 static size_t day4_part_1_line_slow(const string &pattern) {
     // original very slow version

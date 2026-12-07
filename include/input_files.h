@@ -93,12 +93,12 @@ const std::string day_06_test_p2_file = "inputs/2026/day_06_test_01.txt";
 const std::string day_06_input_p2_file = "inputs/2026/day_06_input_01.txt";
 
 
-const  array day_06_tests_p1{
+constexpr array day_06_tests_p1{
     pair{"inputs/2026/day_06_test_01.txt", "6"},
 };
 
-const  array day_06_tests_p2{
-    pair{"inputs/2026/day_06_test_01.txt", "7"},
+constexpr array day_06_tests_p2{
+    pair{"inputs/2026/day_06_test_01.txt", "12,22"},
 };
 
 

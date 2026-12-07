@@ -2,6 +2,7 @@
 #include <chrono>
 #include <ostream>
 #include <ranges>
+#include <unordered_set>
 
 #include "days.h"
 #include "util.h"

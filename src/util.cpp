@@ -1,4 +1,8 @@
 #include "util.h"
+
+#include <charconv>
+#include <sstream>
+
 #include "days.h"
 
 
@@ -43,4 +47,9 @@ vector<string> split(const string &input, char delimiter){
     }
 
     return parts;
+}
+
+int64_t isqrt(const int64_t n) {
+    return isqrt(static_cast<double>(n));  // NOLINT(*-narrowing-conversions)
+
 }
