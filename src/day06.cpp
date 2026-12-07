@@ -75,19 +75,19 @@ string day06_part_1(const string &filename) {
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
-        for (string p: parts) {
+        for (const string& p: parts) {
             label n = parse_int32(p);
             nodes.insert(n);
         }
     }
-    for (string ln: inputs) {
+    for (const string& ln: inputs) {
         size_t dash = ln.find('-');
         string node_name = ln.substr(0, dash);
         label node_label = parse_int32(node_name);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
         set<label> adj;
-        for (string p: parts) {
+        for (const string& p: parts) {
             label n = parse_int32(p);
             g[node_label].insert(n);
             g[n].insert(node_label);
@@ -146,14 +146,14 @@ string day06_part_2(const string &filename) {
     vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
     set<pair<label, label> > edges;
     set<label> nodes;
-    for (string ln: inputs) {
+    for (const string& ln: inputs) {
         auto dash = ln.find('-');
         string node_name = ln.substr(0, dash);
         label node_label = parse_int32(node_name);
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
-        for (string p: parts) {
+        for (const string& p: parts) {
             label n = parse_int32(p);
             nodes.insert(n);
         }
@@ -161,14 +161,14 @@ string day06_part_2(const string &filename) {
     for (label n: nodes) {
         g[n] = vector<label>();
     }
-    for (string ln: inputs) {
+    for (const string& ln: inputs) {
         size_t dash = ln.find('-');
         string node_name = ln.substr(0, dash);
         label node_label = parse_int32(node_name);
         string rest = ln.substr(dash + 1);
         vector<string> parts = split(rest, ',');
         set<label> adj;
-        for (string p: parts) {
+        for (const string& p: parts) {
             label n = parse_int32(p);
             // g[node_label].insert(n);
             g[node_label].push_back(n);

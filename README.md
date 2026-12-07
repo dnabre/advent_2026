@@ -108,6 +108,7 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 | Day 1  |  Due too poor toolchain issues, I have tossed the plan to use modules  |
 | Day 4       |  Solution is slow, Part 2 in particular is extremely slow (10+ sec). Fixed - but not as readable                                                                   |
 | Day 5             |  Really happen with how Part 2 worked out here - tight and fast.                                                                                                                                                                  |
+| Day 6                |  Hardiest so far this year. A lot due to the write-ups being vague what they want (skewed squere, centter of graph)                                                                                                                                                                                                                                 |
 
 ---------------------------
 
