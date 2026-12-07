@@ -22,6 +22,7 @@ namespace {
     };
 }
 
+
 template<>
 struct std::formatter<Point> : std::formatter<std::string> {
     auto format(const Point &p, std::format_context &ctx) const {

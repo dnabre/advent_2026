@@ -31,19 +31,7 @@ vector<string> array2DFromFile(const string &filename) {
     return result;
 }
 
-void print_grid(vector<string> grid) {
-    size_t height = grid.size();
-    size_t width = grid[0].size();
-    println("height: {} width: {} ", height,width);
 
-    for (size_t y = 0; y < height; y++) {
-        for (size_t x = 0; x < width; x++) {
-
-            print("{}", grid[y][x]);
-        }
-        println("");
-    }
-}
 
 vector<string> split(const string &input, char delimiter){
     vector<string> parts;

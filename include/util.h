@@ -11,7 +11,23 @@ using namespace std;
 optional<int64_t> parse_int64(std::string_view s);
 
 vector<string> array2DFromFile(const string&);
-void print_grid(vector<string> grid);
+
+template <typename Grid>
+void print_grid(const Grid& grid) {
+    size_t height = grid.size();
+    size_t width = grid[0].size();
+    println("height: {} width: {} ", height,width);
+
+    for (size_t y = 0; y < height; y++) {
+        for (size_t x = 0; x < width; x++) {
+
+            print("{:4} ", grid[y][x]);
+        }
+        println("");
+    }
+}
+
 
 vector<string> split(const string &input, char delimiter);
+
 #endif //ADVENT_2026_UTIL_H
