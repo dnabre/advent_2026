@@ -32,10 +32,10 @@ using Op = pair<Cmd, int64_t>;
 
 static Op parse_op(const string &input) {
     if (input == "[oct]") {
-        return {Cmd::Octal, NULL};
+        return {Cmd::Octal, -1};
     }
     if (input == "[bksp]") {
-        return {Cmd::BackSpace, NULL};
+        return {Cmd::BackSpace, -1};
     }
 
     if (input[1] == '*') {
@@ -135,7 +135,7 @@ static int64_t run_op(const Op &op, int64_t acc) {
             return acc / 10;
         }
     }
-    return NULL;
+    return -1;
 }
 
 
