@@ -33,7 +33,7 @@ string day01_part_1(const string &filename) {
     //     inputs.push_back(n);
     //     cout << "read: " << n << endl;
     // }
-    vector<int64_t> inputs = std::views::istream<std::int64_t>(in_file) | std::ranges::to<std::vector>();;
+    vector<int64_t> inputs = std::views::istream<std::int64_t>(in_file) | std::ranges::to<std::vector>();
 
     map<int64_t,int64_t> tally_map;
     for (int64_t n: inputs) {

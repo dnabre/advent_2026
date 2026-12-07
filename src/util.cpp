@@ -50,7 +50,7 @@ vector<string> split(const string &input, char delimiter){
     stringstream ss(input);
     string part;
 
-    while (getline(ss, part, '[')) {
+    while (getline(ss, part, delimiter)) {
         parts.push_back(part);
     }
 

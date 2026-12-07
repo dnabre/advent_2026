@@ -96,7 +96,7 @@ static size_t day4_part_1_line(const string &pattern) {
 string day04_part_1(const string &filename) {
     ifstream in_file(filename);
 
-    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();;
+    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
     size_t sum = 0;
     for (const string& s: inputs) {
         sum +=  day4_part_1_line(s);
@@ -109,7 +109,7 @@ string day04_part_1(const string &filename) {
 string day04_part_2(const string &filename) {
     ifstream in_file(filename);
 
-    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();;
+    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
     string linked_input;
     for (const string& s: inputs) {
         linked_input += s;

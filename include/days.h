@@ -23,6 +23,7 @@ void day02();
 void day03();
 void day04();
 void day05();
+void day06();
 
 string day01_part_1(const string &);
 string day01_part_2(const string &);
@@ -45,6 +46,12 @@ string day05_part_1(const string &);
 string day05_part_2(const string &);
 bool day05_part1_test();
 bool day05_part2_test();
+
+
+string day06_part_1(const string &);
+string day06_part_2(const string &);
+bool day06_part1_test();
+bool day06_part2_test();
 
 
 #endif //ADVENT_2026_DAYS_H
