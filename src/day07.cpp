@@ -34,7 +34,11 @@ namespace {
             return Point(m_x, m_y);
 
         }
-
+        Point opposite() const {
+            int64_t n_x = 0 - x;
+            int64_t n_y = 0 - y;
+            return Point(n_x, n_y);
+        }
 
         constexpr bool operator==(const Point &) const = default;
         constexpr Point operator+(const Point &other) const {
@@ -68,18 +72,18 @@ Point  find_goal(string goal, map<string, Point> locations,
             continue;
         }
         if (offsets.contains(top)) {
-            auto [offset_point, offset] = offsets[top];
-            println("\t know offset for {} is {} from {}", top, offset, offset_point);
+            auto [offset_point, distance] = offsets[top];
+            println("\t know offset for {} is {} from {}", top, distance, offset_point);
             if ( locations.contains(offset_point)) {
                 goals.pop();
-                println("\t\t know location for {} which offsets {} by {}",offset_point,top, offset );
+                println("\t\t know location for {} which offsets {} by {}",offset_point,top, distance );
                 Point offset_location = locations[offset_point];
-                Point top_location = offset_location + offset;
-                println("\t\t{} ({}) + offset ({}) yields {} @ {}", offset_point, offset_location, offset,top, top_location);
+                Point top_location = offset_location + distance;
+                println("\t\t{} ({}) + offset ({}) yields {} @ {}", offset_point, offset_location, distance,top, top_location);
                 locations[top] = top_location;
                 continue;
             } else {
-                println("\t\t location fro {} unknown", offset_point);
+                println("\t\t location for {} unknown", offset_point);
                 goals.push(offset_point);
                 continue;
             }
@@ -109,7 +113,25 @@ Point  find_goal(string goal, map<string, Point> locations,
             }
             continue;
         }
-        println("reach bottom of goal search loop without any new deductions");
+        println("reach bottom of goal search loop without any new deductions, current goal: {}", top);
+        println("locations[{}] yields {}", top, (locations.contains(top)? "found":"not found" ) );
+        println("offsets[{}] yields {}", top, offsets.contains(top)?"found":"not found");
+        for ( auto [key,v_pair]: offsets ) {
+
+            string o = v_pair.first;
+
+            if (top == o) {
+                println("\toffsets[{}] = ({},{})", key, v_pair.first, v_pair.second);
+                println("\t\t have offset that refers to {}. offsets[{}]={} ",key,o, v_pair.second);
+            }
+        }
+
+
+        println("mid_points[{}] yields {}", top, mid_points.contains(top)?"found":"not found");
+
+
+
+
         Point n;
         return n;
     }
@@ -135,7 +157,15 @@ string day07_part_1(const string &filename) {
         } else if (parts[2] == "between") {
             mid_points[string(parts[0])] = pair<string, string>(parts[3], parts[5]);
         } else {
-            offsets[string(parts[0])] = pair<string, Point>(parts[4], Point(parts[2]));
+            println("offset \t {}", input);
+            Point off = Point(parts[2]);
+            string offset_label = string(parts[4]);
+            string base_label = string(parts[0]);
+
+            offsets[base_label] = pair<string, Point>(offset_label,off);
+
+
+            // offsets[string(parts[0])] = pair<string, Point>(parts[4], Point(parts[2]));
         }
     }
     println("locations: {}", locations.size());
@@ -166,14 +196,38 @@ string day07_part_2(const string &filename) {
         } else if (parts[2] == "between") {
             mid_points[string(parts[0])] = pair<string, string>(parts[3], parts[5]);
         } else {
-            offsets[string(parts[0])] = pair<string, Point>(parts[4], Point(parts[2]));
+            println("offset \t {}", input);
+            Point off = Point(parts[2]);
+            string offset_label = string(parts[4]);
+            string base_label = string(parts[0]);
+
+            offsets[base_label] = pair<string, Point>(offset_label,off);
+
+
+
+            //
+            // Point o_off = Point(-off.x, -off.y);
+            // offsets[string(parts[4])] = pair<string, Point>(parts[0], o_off);
         }
+
     }
     println("locations: {}", locations.size());
     println("offsets: {}", offsets.size());
     println("mid_points: {}", mid_points.size());
 
-    Point shovel = find_goal("X",locations, offsets, mid_points);
+    for (auto [key,v_pair]: offsets ) {
+        auto [off_name, off_value] = v_pair;
+
+        // off_name + off_value = key;
+        // key  - off_value == off_name
+        // off_name = key + (-off_value)
+        Point op_off = off_value.opposite();
+        offsets[off_name] = pair<string,Point>(key, op_off);
+    }
+
+
+
+    Point shovel = find_goal("SHOVEL",locations, offsets, mid_points);
 
 
 
