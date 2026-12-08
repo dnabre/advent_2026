@@ -68,7 +68,14 @@ static vector<Op> parse_from_file(const string &raw_input) {
                     [](unsigned char c) {
                         return !isspace(c);
                     });
-    vector<string> parts = split(clean_input, '[');
+    vector<string_view> sv_parts = split(clean_input, '[');
+
+    //quick hack due to changing split to operate with string_view
+    vector<string> parts;
+    for (string_view sv: sv_parts) {
+        parts.push_back(string(sv));
+    }
+
     parts.erase(parts.begin());
     for (string &p: parts) {
         string p_orig = p;

@@ -10,8 +10,9 @@
 using namespace std;
 
 
-int64_t parse_int64(string_view s) ;
-int32_t parse_int32(string_view s) ;
+// int64_t parse_int64(string_view s) ;
+optional<int64_t> parse_int64(string_view );
+int32_t parse_int32(string_view ) ;
 
 
 
@@ -32,8 +33,9 @@ void print_grid(const Grid& grid) {
     }
 }
 
-
-vector<string> split(const string &input, char delimiter);
+vector<string_view> split(string_view input, char delimiter);
+// vector<string> split(const string_view input, char delimiter);
+// vector<string> split(string_view input, char delimiter);
 int32_t int32_t_sqrt(int32_t);
 int32_t int32_t_sqrt_size_t(const size_t n);
 size_t size_t_sqrt(size_t);

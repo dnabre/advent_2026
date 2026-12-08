@@ -74,8 +74,8 @@ string day06_part_1(const string &filename) {
         label node_label = parse_int32(node_name);
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
-        vector<string> parts = split(rest, ',');
-        for (const string& p: parts) {
+        vector<string_view> parts = split(rest, ',');
+        for (const string_view p: parts) {
             label n = parse_int32(p);
             nodes.insert(n);
         }
@@ -85,9 +85,9 @@ string day06_part_1(const string &filename) {
         string node_name = ln.substr(0, dash);
         label node_label = parse_int32(node_name);
         string rest = ln.substr(dash + 1);
-        vector<string> parts = split(rest, ',');
+        vector<string_view> parts = split(rest, ',');
         set<label> adj;
-        for (const string& p: parts) {
+        for (string_view p: parts) {
             label n = parse_int32(p);
             g[node_label].insert(n);
             g[n].insert(node_label);
@@ -152,8 +152,8 @@ string day06_part_2(const string &filename) {
         label node_label = parse_int32(node_name);
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
-        vector<string> parts = split(rest, ',');
-        for (const string& p: parts) {
+        vector<string_view> parts = split(rest, ',');
+        for (string_view p: parts) {
             label n = parse_int32(p);
             nodes.insert(n);
         }
@@ -166,9 +166,9 @@ string day06_part_2(const string &filename) {
         string node_name = ln.substr(0, dash);
         label node_label = parse_int32(node_name);
         string rest = ln.substr(dash + 1);
-        vector<string> parts = split(rest, ',');
+        vector<string_view> parts = split(rest, ',');
         set<label> adj;
-        for (const string& p: parts) {
+        for (string_view p: parts) {
             label n = parse_int32(p);
             // g[node_label].insert(n);
             g[node_label].push_back(n);

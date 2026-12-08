@@ -7,19 +7,19 @@
 
 
 
-const std::string day_01_test_file = "inputs/2026/day_01_test_01.txt";
-const std::string day_01_input_file = "inputs/2026/day_01_input_01.txt";
+const string day_01_test_file = "inputs/2026/day_01_test_01.txt";
+const string day_01_input_file = "inputs/2026/day_01_input_01.txt";
 
 
-const std::string day_02_test_p1_01_file = "inputs/2026/day_02_test_p1_01.txt";
-const std::string day_02_test_p1_02_file = "inputs/2026/day_02_test_p1_02.txt";
-const std::string day_02_test_p1_03_file = "inputs/2026/day_02_test_p1_03.txt";
-const std::string day_02_test_p1_04_file = "inputs/2026/day_02_test_p1_04.txt";
-const std::string day_02_input_file = "inputs/2026/day_02_input_01.txt";
-const std::string day_02_test_p2_01_file = "inputs/2026/day_02_test_p2_01.txt";
-const std::string day_02_test_p2_02_file = "inputs/2026/day_02_test_p2_02.txt";
-const std::string day_02_test_p2_03_file = "inputs/2026/day_02_test_p2_03.txt";
-const std::string day_02_test_p2_04_file = "inputs/2026/day_02_test_p2_04.txt";
+const string day_02_test_p1_01_file = "inputs/2026/day_02_test_p1_01.txt";
+const string day_02_test_p1_02_file = "inputs/2026/day_02_test_p1_02.txt";
+const string day_02_test_p1_03_file = "inputs/2026/day_02_test_p1_03.txt";
+const string day_02_test_p1_04_file = "inputs/2026/day_02_test_p1_04.txt";
+const string day_02_input_file = "inputs/2026/day_02_input_01.txt";
+const string day_02_test_p2_01_file = "inputs/2026/day_02_test_p2_01.txt";
+const string day_02_test_p2_02_file = "inputs/2026/day_02_test_p2_02.txt";
+const string day_02_test_p2_03_file = "inputs/2026/day_02_test_p2_03.txt";
+const string day_02_test_p2_04_file = "inputs/2026/day_02_test_p2_04.txt";
 
 
 
@@ -49,8 +49,8 @@ constexpr array day_03_tests_p2{
 };
 
 
-const std::string day_03_test_file = "inputs/2026/day_03_test_01.txt";
-const std::string day_03_input_file = "inputs/2026/day_03_input_01.txt";
+const string day_03_test_file = "inputs/2026/day_03_test_01.txt";
+const string day_03_input_file = "inputs/2026/day_03_input_01.txt";
 
 
 
@@ -77,20 +77,20 @@ constexpr array day_04_tests_p2{
 
 
 
-const std::string day_04_test_file_01 = "inputs/2026/day_04_test_01.txt";
-const std::string day_04_test_file_02 = "inputs/2026/day_04_test_02.txt";
-const std::string day_04_input_file = "inputs/2026/day_04_input_01.txt";
+const string day_04_test_file_01 = "inputs/2026/day_04_test_01.txt";
+const string day_04_test_file_02 = "inputs/2026/day_04_test_02.txt";
+const string day_04_input_file = "inputs/2026/day_04_input_01.txt";
 
 
-const std::string day_05_test_file_01 = "inputs/2026/day_05_test_01.txt";
-const std::string day_05_test_file_02 = "inputs/2026/day_05_test_02.txt";
-const std::string day_05_input_file = "inputs/2026/day_05_input.txt";
+const string day_05_test_file_01 = "inputs/2026/day_05_test_01.txt";
+const string day_05_test_file_02 = "inputs/2026/day_05_test_02.txt";
+const string day_05_input_file = "inputs/2026/day_05_input.txt";
 
-const std::string day_06_test_p1_file = "inputs/2026/day_06_test_01.txt";
-const std::string day_06_input_p1_file = "inputs/2026/day_06_input_01.txt";
+const string day_06_test_p1_file = "inputs/2026/day_06_test_01.txt";
+const string day_06_input_p1_file = "inputs/2026/day_06_input_01.txt";
 
-const std::string day_06_test_p2_file = "inputs/2026/day_06_test_01.txt";
-const std::string day_06_input_p2_file = "inputs/2026/day_06_input_01.txt";
+const string day_06_test_p2_file = "inputs/2026/day_06_test_01.txt";
+const string day_06_input_p2_file = "inputs/2026/day_06_input_01.txt";
 
 
 constexpr array day_06_tests_p1{
@@ -102,26 +102,33 @@ constexpr array day_06_tests_p2{
 };
 
 
+//
 
+constexpr array day_07_tests_p1{
+    pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
+};
+constexpr array day_07_tests_p2{
+    pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
+};
+// const string day_07_test_file = "inputs/2026/day_07_test_01.txt";
+const string day_07_input_p1_file = "inputs/2026/day_07_input_01.txt";
+const string day_07_input_p2_file = "inputs/2026/day_07_input_02.txt";
 
-const std::string day_07_test_file = "inputs/2026/day_07_test_01.txt";
-const std::string day_07_input_file = "inputs/2026/day_07_input_01.txt";
+const string day_08_test_file = "inputs/2026/day_08_test_01.txt";
+const string day_08_input_file = "inputs/2026/day_08_input_01.txt";
 
-const std::string day_08_test_file = "inputs/2026/day_08_test_01.txt";
-const std::string day_08_input_file = "inputs/2026/day_08_input_01.txt";
+const string day_09_test_file = "inputs/2026/day_09_test_01.txt";
+const string day_09_input_file = "inputs/2026/day_09_input_01.txt";
 
-const std::string day_09_test_file = "inputs/2026/day_09_test_01.txt";
-const std::string day_09_input_file = "inputs/2026/day_09_input_01.txt";
+const string day_10_test_file = "inputs/2026/day_10_test_01.txt";
+const string day_10_test2_file = "inputs/2026/day_10_test_02.txt";
+const string day_10_input_file = "inputs/2026/day_10_input_01.txt";
 
-const std::string day_10_test_file = "inputs/2026/day_10_test_01.txt";
-const std::string day_10_test2_file = "inputs/2026/day_10_test_02.txt";
-const std::string day_10_input_file = "inputs/2026/day_10_input_01.txt";
+const string day_11_test_file = "inputs/2026/day_11_test_01.txt";
+const string day_11_test2_file = "inputs/2026/day_11_test_02.txt";
+const string day_11_input_file = "inputs/2026/day_11_input_01.txt";
 
-const std::string day_11_test_file = "inputs/2026/day_11_test_01.txt";
-const std::string day_11_test2_file = "inputs/2026/day_11_test_02.txt";
-const std::string day_11_input_file = "inputs/2026/day_11_input_01.txt";
-
-const std::string day_12_test_file = "inputs/2026/day_12_test_01.txt";
-const std::string day_12_input_file = "inputs/2026/day_12_input_01.txt";
+const string day_12_test_file = "inputs/2026/day_12_test_01.txt";
+const string day_12_input_file = "inputs/2026/day_12_input_01.txt";
 
 #endif //ADVENT_2026_INPUT_FILES_H

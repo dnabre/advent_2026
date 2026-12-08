@@ -21,6 +21,7 @@ void day03();
 void day04();
 void day05();
 void day06();
+void day07();
 
 string day01_part_1(const string &);
 string day01_part_2(const string &);
