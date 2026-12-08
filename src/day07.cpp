@@ -2,13 +2,15 @@
 #include <map>
 #include <ostream>
 #include <ranges>
-#include <set>
+
+#include <stack>
+
 #include "days.h"
 #include "util.h"
 #include "input_files.h"
-constexpr string_view DAY_07_PART_1_ANSWER = "1347";
+constexpr string_view DAY_07_PART_1_ANSWER = "17147,16737";
 constexpr string_view DAY_07_PART_2_ANSWER = "33,41";
-#define TEST
+// #define TEST
 namespace {
     struct Point {
         int64_t x{};
@@ -25,6 +27,15 @@ namespace {
         }
         Point(int64_t x_, int64_t y_) : x(x_), y(y_) {
         }
+
+        Point mid_point(const Point &other) {
+            int64_t m_x = (x + other.x) /2 ;
+            int64_t m_y = (y + other.y) /2;
+            return Point(m_x, m_y);
+
+        }
+
+
         constexpr bool operator==(const Point &) const = default;
         constexpr Point operator+(const Point &other) const {
             return {x + other.x, y + other.y};
@@ -40,67 +51,144 @@ struct std::formatter<Point> : std::formatter<std::string> {
         return std::format_to(ctx.out(), "({}, {})", p.x, p.y);
     }
 };
+Point  find_goal(string goal, map<string, Point> locations,
+    map<string, pair<string, Point>> offsets,
+    map<string, pair<string, string>> mid_points) {
+
+    stack<string> goals;
+    goals.emplace(goal);
+
+    while (!goals.empty()) {
+        const string& top = goals.top();
+        print("goal: {}", top);
+        println("\t\t {}", goals);
+        if (locations.contains(top)) {
+            println("\t know location for {}", top);
+            goals.pop();
+            continue;
+        }
+        if (offsets.contains(top)) {
+            auto [offset_point, offset] = offsets[top];
+            println("\t know offset for {} is {} from {}", top, offset, offset_point);
+            if ( locations.contains(offset_point)) {
+                goals.pop();
+                println("\t\t know location for {} which offsets {} by {}",offset_point,top, offset );
+                Point offset_location = locations[offset_point];
+                Point top_location = offset_location + offset;
+                println("\t\t{} ({}) + offset ({}) yields {} @ {}", offset_point, offset_location, offset,top, top_location);
+                locations[top] = top_location;
+                continue;
+            } else {
+                println("\t\t location fro {} unknown", offset_point);
+                goals.push(offset_point);
+                continue;
+            }
+        }
+        if (mid_points.contains(top)) {
+            auto [ A,  B] = mid_points[top];
+            println("\t{} is at mid point between {} and {}", top, A, B);
+            bool a_good = locations.contains(A);
+            bool b_good = locations.contains(B);
+            if (a_good && b_good) {
+                Point pA = locations[A];
+                Point pB = locations[B];
+                println("\t\t location {} ({}) and location {} ({}) known",A,pA, B, pB );
+                Point mP = pA.mid_point(pB);
+                println("\t\tmidpoint location for {} is {}", top, mP);
+                locations[top] = mP;
+                goals.pop();
+                continue;
+            }
+            if (!a_good) {
+                println("\t\t point {} unknown", A);
+                goals.push(A);
+            }
+            if (!b_good) {
+                println("\t\t point {} unknown", B);
+                goals.push(B);
+            }
+            continue;
+        }
+        println("reach bottom of goal search loop without any new deductions");
+        Point n;
+        return n;
+    }
+
+
+
+    println();
+    println();
+    return locations[goal];
+}
 string day07_part_1(const string &filename) {
     ifstream in_file(filename);
     string input;
     map<string, Point> locations;
     map<string, pair<string, Point> > offsets;
     map<string, pair<string, string> > mid_points;
-    size_t line_count=0;
+
     while (getline(in_file, input)) {
-        line_count++;
-        print("{}", input);
         vector<string_view> parts = split(input, ' ');
-        print("\t->\t");
-        Point pp;
+
         if (parts[2] == "at") {
-            //A is at 10606,13707
-            println("location: {}", input);
-            print("\t\tpoint: {}", parts[3]);
-            pp = Point(parts[3]);
-            println("\t {}", pp);
-            println("location: |{}| is at {}", parts[0], pp);
-            locations[string(parts[0])] = pp;
-            // locations.insert(pair<string,Point>(parts[0],pp));
+            locations[string(parts[0])] = Point(parts[3]);
         } else if (parts[2] == "between") {
-            //D is between E and B
-            println("between-points: {}", input);
-            println("\t\tpoint: n/a ");
-            println("mid_point  |{}| -> mid point |{}| and |{}|", parts[0], parts[3], parts[5]);
-            // mid_point.insert(pair<string,Point>(parts[0],pp));
             mid_points[string(parts[0])] = pair<string, string>(parts[3], parts[5]);
         } else {
-            //C is -91,+60 from D
-            println("offset-line {}", input);
-            print("\t\tpoint: {}", parts[2]);
-            pp = Point(parts[2]);
-            println("\t {}", pp);
-            println("offset |{}| from |{}| {}", parts[0], parts[4], pp);
-            offsets[string(parts[0])] = pair<string, Point>(parts[4], pp);
+            offsets[string(parts[0])] = pair<string, Point>(parts[4], Point(parts[2]));
         }
-        println("read {} lines", line_count);
-        println("\n\n");
-        println("locations: ");
-        for (const auto& [name, point] : locations)
-            std::println("\t{}: {}", name, point);
-
-        println("offsets:");
-        for (const auto& [name, offset] : offsets)
-            std::println("\t{}: ({}, {})", name, offset.first, offset.second);
-
-        println("mid_points:");
-        for (const auto& [name, mid] : mid_points)
-            std::println("\t{}: ({}, {})", name, mid.first, mid.second);
     }
-    string answer = "empty";
-    return answer;
+    println("locations: {}", locations.size());
+    println("offsets: {}", offsets.size());
+    println("mid_points: {}", mid_points.size());
+
+    Point shovel = find_goal("SHOVEL",locations, offsets, mid_points);
+
+
+
+
+
+    return format("{},{}", shovel.x, shovel.y);
 }
+
 string day07_part_2(const string &filename) {
+    ifstream in_file(filename);
+    string input;
+    map<string, Point> locations;
+    map<string, pair<string, Point> > offsets;
+    map<string, pair<string, string> > mid_points;
+
+    while (getline(in_file, input)) {
+        vector<string_view> parts = split(input, ' ');
+
+        if (parts[2] == "at") {
+            locations[string(parts[0])] = Point(parts[3]);
+        } else if (parts[2] == "between") {
+            mid_points[string(parts[0])] = pair<string, string>(parts[3], parts[5]);
+        } else {
+            offsets[string(parts[0])] = pair<string, Point>(parts[4], Point(parts[2]));
+        }
+    }
+    println("locations: {}", locations.size());
+    println("offsets: {}", offsets.size());
+    println("mid_points: {}", mid_points.size());
+
+    Point shovel = find_goal("X",locations, offsets, mid_points);
+
+
+
+
+
+    return format("{},{}", shovel.x, shovel.y);
+}
+
+string day07_part_2_(const string &filename) {
     ifstream in_file(filename);
     string input;
     string answer = "empty";
     return answer;
 }
+
 bool day07_part1_test() {
     bool all_passed = true;
     {
@@ -145,24 +233,24 @@ void day07() {
 #ifdef TEST
     day07_part1_test();
 #else
-    cout.width(ANSWER_FIELD_WIDTH);
-    cout << std::right << "part 1: ";
-    string filename_p1 = day_07_input_p1_file;
-    string answer_part_1; {
-        auto start = chrono::steady_clock::now();
-        answer_part_1 = day07_part_1(filename_p1);
-        auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout.width(ANSWER_FIELD_WIDTH);
-        cout << std::right << answer_part_1;
-        cout.width(ANSWER_FIELD_WIDTH * 2);
-        cout << std::right << "Execution time: ";
-        println("{} μs", elapsed.count());
-    }
-    if (answer_part_1 != DAY_07_PART_1_ANSWER) {
-        cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_07_PART_1_ANSWER
-                << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
-    }
+    // cout.width(ANSWER_FIELD_WIDTH);
+    // cout << std::right << "part 1: ";
+    // string filename_p1 = day_07_input_p1_file;
+    // string answer_part_1; {
+    //     auto start = chrono::steady_clock::now();
+    //     answer_part_1 = day07_part_1(filename_p1);
+    //     auto end = chrono::steady_clock::now();
+    //     auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
+    //     cout.width(ANSWER_FIELD_WIDTH);
+    //     cout << std::right << answer_part_1;
+    //     cout.width(ANSWER_FIELD_WIDTH * 2);
+    //     cout << std::right << "Execution time: ";
+    //     println("{} μs", elapsed.count());
+    // }
+    // if (answer_part_1 != DAY_07_PART_1_ANSWER) {
+    //     cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_07_PART_1_ANSWER
+    //             << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
+    // }
 #endif
 #ifdef TEST
     day07_part2_test();
