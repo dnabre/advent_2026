@@ -49,28 +49,28 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/6">Day 6: </a></td>
+    <td><a href="https://adventofcode.com/2026/day/6">Day 6: Obscured Airfield</a></td>
     <td>Graph Transformations</td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day06.cpp"> *</a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day06.cpp">  *</a></td>
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/7">Day 7:</a></td>
-    <td></td>
-    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day07.cpp"> </a></td>
+    <td><a href="https://adventofcode.com/2026/day/7">Day 7: Lava Flows</a></td>
+    <td> Logic Search </td>
+    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day07.cpp">*</a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day07.cpp"> </a></td>
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/8">Day 8: </a></td>
+    <td><a href="https://adventofcode.com/2026/day/8">Day 8: Word Pass</a></td>
     <td></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day08.cpp"> </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day08.cpp"> </a></td>
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/9">Day 9:</a></td>
+    <td><a href="https://adventofcode.com/2026/day/9">Day 9: Peaceful Parlor </a></td>
     <td></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> </a></td>
