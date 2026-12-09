@@ -2,7 +2,7 @@
 
 #include "days.h"
 #include "util.h"
-// #define TIME_ALL
+#define TIME_ALL
 
 int main() {
 

@@ -48,110 +48,18 @@ constexpr  std::array<std::tuple<label, int32_t, int32_t>, 3> anchors = {
 };
 constexpr label TARGET_LOCATION = 2026;
 #endif
-
-static Point orient(Point p, uint8_t variant) {
-    int32_t row = p.row;
-    int32_t col = p.col;
-    bool swap_axes = (variant & 1) != 0;
-    bool flip_first = (variant & 2) != 0;
-    bool flip_second = (variant & 4) != 0;
-    int32_t first = swap_axes ? col : row;
-    int32_t second = swap_axes ? row : col;
-    first = flip_first ? -first : first;
-    second = flip_second ? -second : second;
-    return {first, second};
-}
 static void set_point(label node, label y, label x, set<label> &placed,
-               map<label, Point> &coords, vector<vector<label> > &grid, map<label, vector<label> > &g) {
+                      map<label, Point> &coords, vector<vector<label> > &grid) {
     placed.insert(node);
     coords.insert_or_assign(node, Point(y, x));
     grid[y][x] = node;
 }
 
+static bool ERROR_OCCURRED = false;
 
+static vector<vector<label>> build_grid(const vector<string>& inputs, map<label, Point> &graph) {
 
-
-string day06_part_1(const string &filename) {
-    ifstream in_file(filename);
-    string input;
-    map<label, set<label> > g;
-    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
-    set<pair<label, label> > edges;
-    set<label> nodes;
-    for (const string &ln: inputs) {
-        auto dash = ln.find('-');
-        string node_name = ln.substr(0, dash);
-        label node_label = parse_int32(node_name);
-        nodes.insert(node_label);
-        string rest = ln.substr(dash + 1);
-        vector<string_view> parts = split(rest, ',');
-        for (const string_view p: parts) {
-            label n = parse_int32(p);
-            nodes.insert(n);
-        }
-    }
-    for (const string& ln: inputs) {
-        size_t dash = ln.find('-');
-        string node_name = ln.substr(0, dash);
-        label node_label = parse_int32(node_name);
-        string rest = ln.substr(dash + 1);
-        vector<string_view> parts = split(rest, ',');
-        set<label> adj;
-        for (string_view p: parts) {
-            label n = parse_int32(p);
-            g[node_label].insert(n);
-            g[n].insert(node_label);
-            pair<label, label> e1(n, node_label);
-            pair<label, label> e2(node_label, n);
-            edges.insert(e1);
-            edges.insert(e2);
-        }
-    }
-    set<label> left(nodes);
-    size_t layers = 0;
-    while (left.size() > 1) {
-        layers++;
-        vector<label> corners;
-        vector<label> borders;
-        for (label n: left) {
-            if (g[n].size() == 2) {
-                corners.push_back(n);
-            }
-            if (g[n].size() == 3) {
-                borders.push_back(n);
-            }
-        }
-        for (label n: corners) {
-            for (label l: left) {
-                g[l].erase(n);
-            }
-            g.erase(n);
-            left.erase(n);
-        }
-        for (label n: borders) {
-            for (label l: left) {
-                g[l].erase(n);
-            }
-            g.erase(n);
-            left.erase(n);
-        }
-    }
-    label center;
-    for (label c: left) {
-        center = c;
-    }
-    label answer = center;
-    return to_string(answer);
-}
-
-
-
-string day06_part_2(const string &filename) {
-    ifstream in_file(filename);
-    string input;
     map<label, vector<label> > g;
-    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
-    set<pair<label, label> > edges;
     set<label> nodes;
     for (const string& ln: inputs) {
         auto dash = ln.find('-');
@@ -159,8 +67,8 @@ string day06_part_2(const string &filename) {
         label node_label = parse_int32(node_name);
         nodes.insert(node_label);
         string rest = ln.substr(dash + 1);
-        vector<string_view> parts = split(rest, ',');
-        for (string_view p: parts) {
+        // vector<string_view> parts =
+        for (string_view p: split(rest, ',')) {
             label n = parse_int32(p);
             nodes.insert(n);
         }
@@ -177,20 +85,12 @@ string day06_part_2(const string &filename) {
         set<label> adj;
         for (string_view p: parts) {
             label n = parse_int32(p);
-            // g[node_label].insert(n);
             g[node_label].push_back(n);
-            // g[n].insert(node_label);
             g[n].push_back(node_label);
-            pair<label, label> e1(n, node_label);
-            pair<label, label> e2(node_label, n);
-            edges.insert(e1);
-            edges.insert(e2);
         }
     }
     label height = int32_t_sqrt_size_t(nodes.size());
     label width = int32_t_sqrt_size_t(nodes.size());
-    vector<vector<label> > grid(height, vector<label>(width, 0));
-    map<label, Point> graph;
     set<label> placed;
     vector<label> corners;
     set<label> borders;
@@ -203,22 +103,22 @@ string day06_part_2(const string &filename) {
         }
     }
     label upper_left = corners.back();
-    set_point(upper_left, 0, 0, placed, graph, grid, g);
-    set_point(g[upper_left][1], 1, 0, placed, graph, grid, g);
-    set_point(g[upper_left][0], 0, 1, placed, graph, grid, g);
+    vector grid(height, vector<label>(width, 0));
+    set_point(upper_left, 0, 0, placed, graph, grid);
+    set_point(g[upper_left][1], 1, 0, placed, graph, grid);
+    set_point(g[upper_left][0], 0, 1, placed, graph, grid);
     for (label x = 2; x < width - 1; x++) {
         if (grid[0][x] != 0) {
             continue;
         }
-        label to_my_left = grid[0][x - 1];
-        for (label n: g[to_my_left]) {
+        for (label to_my_left = grid[0][x - 1]; label n: g[to_my_left]) {
             if (placed.contains(n)) {
                 continue;
             }
             if (!borders.contains(n)) {
                 continue;
             }
-            set_point(n, 0, x, placed, graph, grid, g);
+            set_point(n, 0, x, placed, graph, grid);
             break;
         }
     }
@@ -226,8 +126,7 @@ string day06_part_2(const string &filename) {
         if (grid[y][0] != 0) {
             continue;
         }
-        label above_me = grid[y - 1][0];
-        for (label n: g[above_me]) {
+        for (label above_me = grid[y - 1][0]; label n: g[above_me]) {
             if (placed.contains(n)) {
                 continue;
             }
@@ -238,7 +137,7 @@ string day06_part_2(const string &filename) {
             // go through adj list of node to left
             // println("\t\tconsidering {}, node to left {}, has adj: {}",n, to_my_left, g[to_my_left]);
             // println("\t\t\t {}  adj: {}",n, g[n]);
-            set_point(n, y, 0, placed, graph, grid, g);
+            set_point(n, y, 0, placed, graph, grid);
             break;
         }
     }
@@ -250,7 +149,7 @@ string day06_part_2(const string &filename) {
         for (label a: g[grid[height - 2][0]]) {
             if (cp == a) {
                 found = true;
-                set_point(cp, height - 1, 0, placed, graph, grid, g);
+                set_point(cp, height - 1, 0, placed, graph, grid);
                 break;
             }
         }
@@ -266,7 +165,7 @@ string day06_part_2(const string &filename) {
         for (label a: g[grid[0][width - 2]]) {
             if (cp == a) {
                 found = true;
-                set_point(cp, 0, width - 1, placed, graph, grid, g);
+                set_point(cp, 0, width - 1, placed, graph, grid);
                 break;
             }
         }
@@ -279,7 +178,8 @@ string day06_part_2(const string &filename) {
             label up = grid[y - 1][x];
             label left = grid[y][x - 1];
             if ((up == 0) || (left == 0)) {
-                return "error";
+                ERROR_OCCURRED = true;
+                return grid;
             }
             for (label u: g[up]) {found = false;
                 for (label v: g[left]) {
@@ -288,7 +188,7 @@ string day06_part_2(const string &filename) {
                             // println("inferred placement of {} at ({}x{}) but it has aleady been placed"u, y, x);
                             continue;
                         }
-                        set_point(u, y, x, placed, graph, grid, g);
+                        set_point(u, y, x, placed, graph, grid);
                         found = true;
                         break;
                     }
@@ -299,7 +199,44 @@ string day06_part_2(const string &filename) {
             }
         }
     }
+    return grid;
+}
 
+
+
+static Point orient(Point p, uint8_t variant) {
+    int32_t row = p.row;
+    int32_t col = p.col;
+    bool swap_axes = (variant & 1) != 0;
+    bool flip_first = (variant & 2) != 0;
+    bool flip_second = (variant & 4) != 0;
+    int32_t first = swap_axes ? col : row;
+    int32_t second = swap_axes ? row : col;
+    first = flip_first ? -first : first;
+    second = flip_second ? -second : second;
+    return {first, second};
+}
+
+
+
+
+string day06_part_1(const string &filename) {
+    ifstream in_file(filename);
+    string input;
+    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
+    map<label, Point> graph;
+
+    vector<vector<label>> grid = build_grid(inputs, graph);
+    if (ERROR_OCCURRED) {
+        return "error";
+    }
+    size_t height = grid.size();
+    size_t width = grid[0].size();
+
+    label answer = grid[height/2][width/2];
+    return to_string(answer);
+}
+static string find_orientation(map<label, Point> graph) {
     auto [target_id, target_row, target_col] = anchors[0];
     label last_row;
     label last_col;
@@ -330,6 +267,19 @@ string day06_part_2(const string &filename) {
     }
     return answer;
 }
+
+string day06_part_2(const string &filename) {
+    ifstream in_file(filename);
+    string input;
+    vector<string> inputs = views::istream<string>(in_file) | ranges::to<vector>();
+    map<label, Point> graph;
+    vector<vector<label>> grid = build_grid(inputs, graph);
+    if (ERROR_OCCURRED) return "error";
+    string answer = find_orientation(graph);
+    return answer;
+}
+
+
 bool day06_part1_test() {
     bool all_passed = true;
     {
