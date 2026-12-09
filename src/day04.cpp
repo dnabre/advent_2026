@@ -143,61 +143,62 @@ bool day04_part2_test() {
 }
 
 void day04() {
-    cout << "Advent of Code, Day 04" << '\n';
-    cout << "    ---------------------------------------------" << '\n';
+    cout << "Advent of Code, Day 04" << endl << endl;
 
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------";
+    cout << endl;
 
 #ifdef TEST
 
     day04_part1_test();
 
 #else
-
-    cout << "\t part 1: ";
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 1: ";
     string filename_p1 = day_04_input_file;
-
-
-    // string filename_p1 = day_04_test_file;
     string answer_part_1;
     {
         auto start = chrono::steady_clock::now();
         answer_part_1 = day04_part_1(filename_p1);
-
         auto end = chrono::steady_clock::now();
-
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout << "\t " << answer_part_1 << "\t";
-        println("Execution time: {} μs", elapsed.count());
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_1;
+        print_execution_time(start,end);
     }
     if (answer_part_1 != DAY_04_PART_1_ANSWER) {
-        cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_04_PART_1_ANSWER
+        cout << "\n\t\tDay 4, Part 1, answer is WRONG. Expected: \"" << DAY_04_PART_1_ANSWER
                 << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
     }
 #endif
 
-
 #ifdef TEST
+
     day04_part2_test();
 
 #else
-    cout << "\t part 2: ";
+
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 2: ";
     string filename_p2 = day_04_input_file;
-
-
     string answer_part_2;
     {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day04_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout << "\t " << answer_part_2 << "\t";
-        println("Execution time: {} μs", elapsed.count());
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_2;
+        print_execution_time(start,end);
     }
 
     if (answer_part_2 != DAY_04_PART_2_ANSWER) {
-        cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_04_PART_2_ANSWER
+        cout << "\n\t\tDay 4, Part 2, answer is WRONG. Expected: \"" << DAY_04_PART_2_ANSWER
                 << "\", Received \"" << answer_part_2 << "\"" << endl << endl;
     }
-    cout << "    ---------------------------------------------\n";
+
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------"
+            << endl;
+
 #endif
 }

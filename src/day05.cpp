@@ -328,13 +328,9 @@ void day05() {
         auto start = chrono::steady_clock::now();
         answer_part_1 = day05_part_1(filename_p1);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-
         cout.width(ANSWER_FIELD_WIDTH);
         cout << std::right << answer_part_1;
-        cout.width(ANSWER_FIELD_WIDTH * 2);
-        cout << std::right << "Execution time: ";
-        println("{} μs", elapsed.count());
+        print_execution_time(start,end);
     }
     if (answer_part_1 != DAY_05_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_05_PART_1_ANSWER
@@ -356,12 +352,9 @@ void day05() {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day05_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start); // cout << "\t ";
         cout.width(ANSWER_FIELD_WIDTH);
         cout << std::right << answer_part_2;
-        cout.width(ANSWER_FIELD_WIDTH * 2);
-        cout << std::right << "Execution time: ";
-        println("{} μs", elapsed.count());
+        print_execution_time(start,end);
     }
 
     if (answer_part_2 != DAY_05_PART_2_ANSWER) {

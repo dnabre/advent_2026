@@ -1,5 +1,5 @@
 #include "days.h"
-
+#include "util.h"
 #include <algorithm>
 
 #include <fstream>
@@ -10,6 +10,7 @@
 #include <ranges>
 #include <vector>
 
+#include "util.h"
 using namespace std;
 
 constexpr string DAY_01_PART_1_ANSWER ="273992372";
@@ -133,7 +134,7 @@ string day01_part_2(const string &filename){
 
 
 
-void day01() {
+void day01_() {
     std::string filename = day_01_input_file;
 
     cout <<"Advent of Code, Day 01" << endl;
@@ -169,3 +170,68 @@ void day01() {
 
 }
 
+
+
+
+
+
+void day01() {
+    cout << "Advent of Code, Day 01" << endl << endl;
+
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------";
+    cout << endl;
+
+#ifdef TEST
+
+    day01_part1_test();
+
+#else
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 1: ";
+    string filename_p1 = day_01_input_file;
+    string answer_part_1;
+    {
+        auto start = chrono::steady_clock::now();
+        answer_part_1 = day01_part_1(filename_p1);
+        auto end = chrono::steady_clock::now();
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_1;
+        print_execution_time(start,end);
+    }
+    if (answer_part_1 != DAY_01_PART_1_ANSWER) {
+        cout << "\n\t\tDay 1, Part 1, answer is WRONG. Expected: \"" << DAY_01_PART_1_ANSWER
+                << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
+    }
+#endif
+
+#ifdef TEST
+
+    day01_part2_test();
+
+#else
+
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 2: ";
+    string filename_p2 = day_01_input_file;
+    string answer_part_2;
+    {
+        auto start = chrono::steady_clock::now();
+        answer_part_2 = day01_part_2(filename_p2);
+        auto end = chrono::steady_clock::now();
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_2;
+        print_execution_time(start,end);
+    }
+
+    if (answer_part_2 != DAY_01_PART_2_ANSWER) {
+        cout << "\n\t\tDay 1, Part 2, answer is WRONG. Expected: \"" << DAY_01_PART_2_ANSWER
+                << "\", Received \"" << answer_part_2 << "\"" << endl << endl;
+    }
+
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------"
+            << endl;
+
+#endif
+}

@@ -1,5 +1,5 @@
 #include "days.h"
-
+#include "util.h"
 
 #include <fstream>
 #include <chrono>
@@ -69,42 +69,31 @@ string day02_part_2(const string& filename) {
 
 }
 
+
+
 void day02() {
-    cout << "Advent of Code, Day 02" << '\n';
-    cout << "    ---------------------------------------------" << '\n';
-    #ifdef TEST
+    cout << "Advent of Code, Day 02" << endl << endl;
 
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------";
+    cout << endl;
 
-    {
-        auto inputs = {day_02_test_p1_01_file, day_02_test_p1_02_file,day_02_test_p1_03_file,day_02_test_p1_04_file };
-        auto targets = {16,11,30,35};
+#ifdef TEST
 
-        for (auto [problem_file, goal] : views::zip(inputs,targets)) {
-            string a = day02_part_1(problem_file);
+    day02_part1_test();
 
-            string line;
-            ifstream in_file(problem_file);
-            getline(in_file, line);
-
-            println("{} -> {}   correct: {}",line, a, a == to_string(goal));
-        }
-    }
-    cout << "    ---------------------------------------------\n";
-    #else
-
-    cout << "\t part 1: ";
+#else
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 1: ";
     string filename_p1 = day_02_input_file;
     string answer_part_1;
     {
-
         auto start = chrono::steady_clock::now();
         answer_part_1 = day02_part_1(filename_p1);
-
         auto end = chrono::steady_clock::now();
-
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout << "\t " << answer_part_1 << "\t";
-        println("Execution time: {} μs", elapsed.count());
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_1;
+        print_execution_time(start,end);
     }
     if (answer_part_1 != DAY_02_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_02_PART_1_ANSWER
@@ -112,48 +101,33 @@ void day02() {
     }
 #endif
 
-
-
 #ifdef TEST
 
+    day02_part2_test();
 
-    {
-        auto inputs = {day_02_test_p2_01_file, day_02_test_p2_02_file, day_02_test_p2_03_file, day_02_test_p2_04_file};
-        auto targets = {32, 33, 55, 103};
-
-        for (auto [problem_file, goal]: views::zip(inputs, targets)) {
-            string a = day02_part_2(problem_file);
-
-            string line;
-            ifstream in_file(problem_file);
-            getline(in_file, line);
-
-            println("{} -> {}   correct: {}", line, a, a == to_string(goal));
-
-        }
-    }
-    cout << "    ---------------------------------------------\n";
 #else
 
-
-    cout << "\t part 2: ";
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 2: ";
     string filename_p2 = day_02_input_file;
     string answer_part_2;
     {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day02_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
-        cout << "\t " << answer_part_2 << "\t";
-        println("Execution time: {} μs", elapsed.count());
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_2;
+        print_execution_time(start,end);
     }
 
     if (answer_part_2 != DAY_02_PART_2_ANSWER) {
         cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_02_PART_2_ANSWER
                 << "\", Received \"" << answer_part_2 << "\"" << endl << endl;
     }
-    cout << "    ---------------------------------------------\n";
+
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------"
+            << endl;
+
 #endif
-
-
 }

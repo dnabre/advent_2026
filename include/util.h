@@ -39,4 +39,6 @@ vector<string_view> split(string_view input, char delimiter);
 int32_t int32_t_sqrt(int32_t);
 int32_t int32_t_sqrt_size_t(const size_t n);
 size_t size_t_sqrt(size_t);
+void print_execution_time(chrono::steady_clock::time_point ,chrono::steady_clock::time_point end, bool milliseconds = false);
+
 #endif //ADVENT_2026_UTIL_H

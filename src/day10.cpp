@@ -81,16 +81,14 @@ void day10() {
     cout.width(ANSWER_FIELD_WIDTH);
     cout << std::right << "part 1: ";
     string filename_p1 = day_10_input_file;
-    string answer_part_1; {
+    string answer_part_1;
+    {
         auto start = chrono::steady_clock::now();
         answer_part_1 = day10_part_1(filename_p1);
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
         cout.width(ANSWER_FIELD_WIDTH);
         cout << std::right << answer_part_1;
-        cout.width(ANSWER_FIELD_WIDTH * 2);
-        cout << std::right << "Execution time: ";
-        println("{} μs", elapsed.count());
+        print_execution_time(start,end);
     }
     if (answer_part_1 != DAY_10_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_10_PART_1_ANSWER
@@ -106,13 +104,10 @@ void day10() {
     string answer_part_2; {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day10_part_2(filename_p2);
-        auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start); // cout << "\t ";
-        cout.width(ANSWER_FIELD_WIDTH);
-        cout << std::right << answer_part_2;
-        cout.width(ANSWER_FIELD_WIDTH * 2);
-        cout << std::right << "Execution time: ";
-        println("{} μs", elapsed.count());
+            auto end = chrono::steady_clock::now();
+            cout.width(ANSWER_FIELD_WIDTH);
+            cout << std::right << answer_part_2;
+            print_execution_time(start,end);
     }
     if (answer_part_2 != DAY_10_PART_2_ANSWER) {
         cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_10_PART_2_ANSWER

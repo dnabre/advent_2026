@@ -55,3 +55,21 @@ int32_t int32_t_sqrt(const int32_t n) {
 int32_t int32_t_sqrt_size_t(const size_t n) {
     return sqrt(static_cast<double>(n)); // NOLINT(*-narrowing-conversions)
 }
+void print_execution_time(chrono::steady_clock::time_point start,chrono::steady_clock::time_point end,
+    bool milliseconds)
+{
+    if (milliseconds) {
+        auto elapsed = chrono::duration_cast<chrono::milliseconds>(end - start);
+
+        cout.width(ANSWER_FIELD_WIDTH * 2);
+        cout << std::right << "Execution time: ";
+        println("{} ms", elapsed.count());
+    }
+    else {
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
+
+        cout.width(ANSWER_FIELD_WIDTH * 2);
+        cout << std::right << "Execution time: ";
+        println("{} μs", elapsed.count());
+    }
+}

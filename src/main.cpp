@@ -1,7 +1,7 @@
 
 
 #include "days.h"
-
+#include "util.h"
 // #define TIME_ALL
 
 int main() {
@@ -13,23 +13,25 @@ int main() {
     day03();
     day04();
     day05();
-    day06();
+
     day07();
-#endif
     day08();
+#endif
 
-    // day09();
-    // day10();
-    // day11();
-    // day12();
+    day06();
 
+#ifdef TIME_ALL
+    day09();
+    day10();
+    day11();
+    day12();
+#endif
 
 #ifdef TIME_ALL
 
         auto end = chrono::steady_clock::now();
-        auto elapsed = chrono::duration_cast<chrono::milliseconds>(end - start); // cout << "\t ";
-        cout << std::right << "Execution time: ";
-        println("{} ms", elapsed.count());
+    print_execution_time(start,end,true);
+
 #endif
 
 
