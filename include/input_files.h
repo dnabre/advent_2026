@@ -119,7 +119,7 @@ constexpr array day_08_tests_p1{
     pair{"inputs/2026/day_08_test_p1.txt", "dceacbed"},
 };
 constexpr array day_08_tests_p2{
-    pair{"inputs/2026/day_08_test_p2.txt", "dceacbed"},
+    pair{"inputs/2026/day_08_test_p2.txt", "edebcaac"},
 };
 
 

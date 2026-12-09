@@ -64,9 +64,9 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 
   <tr>
     <td><a href="https://adventofcode.com/2026/day/8">Day 8: Word Pass</a></td>
-    <td></td>
+    <td>String manipulation map to huge number</td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day08.cpp">* </a></td>
-    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day08.cpp"> </a></td>
+    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day08.cpp">* </a></td>
   </tr>
 
   <tr>
@@ -109,6 +109,8 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 | Day 4       |  Solution is slow, Part 2 in particular is extremely slow (10+ sec). Fixed - but not as readable                                                                   |
 | Day 5             |  Really happen with how Part 2 worked out here - tight and fast.                                                                                                                                                                  |
 | Day 6                |  Hardiest so far this year. A lot due to the write-ups being vague what they want (skewed squere, centter of graph)                                                                                                                                                                                                                                 |
+| Day 7 p2                   |  Need to find a way to do this without using something like Z3                                                                                                                                                                                                                                                                                                                                                  |
+| Day 8                                   |  Sounds like there is a faster way of doing this                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ---------------------------
 
