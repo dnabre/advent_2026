@@ -110,25 +110,56 @@ constexpr array day_07_tests_p1{
 constexpr array day_07_tests_p2{
     pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
 };
-// const string day_07_test_file = "inputs/2026/day_07_test_01.txt";
+
 const string day_07_input_p1_file = "inputs/2026/day_07_input_01.txt";
 const string day_07_input_p2_file = "inputs/2026/day_07_input_02.txt";
 
-const string day_08_test_file = "inputs/2026/day_08_test_01.txt";
+
+constexpr array day_08_tests_p1{
+    pair{"inputs/2026/day_08_test_p1.txt", "dceacbed"},
+};
+constexpr array day_08_tests_p2{
+    pair{"inputs/2026/day_08_test_p2.txt", "dceacbed"},
+};
+
+
 const string day_08_input_file = "inputs/2026/day_08_input_01.txt";
 
-const string day_09_test_file = "inputs/2026/day_09_test_01.txt";
+constexpr array day_09_tests_p1{
+    pair{"inputs/2026/day_09_test_p1_01.txt", "290521"},
+    pair{"inputs/2026/day_09_test_p1_02.txt", "50104"},
+    pair{"inputs/2026/day_09_test_p1_03.txt", "1853455"},
+};
+constexpr array day_09_tests_p2{
+    pair{"inputs/2026/day_09_test_p2.txt", "unknown"},
+};
+
 const string day_09_input_file = "inputs/2026/day_09_input_01.txt";
 
-const string day_10_test_file = "inputs/2026/day_10_test_01.txt";
-const string day_10_test2_file = "inputs/2026/day_10_test_02.txt";
+constexpr array day_10_tests_p1{
+    pair{"inputs/2026/day_09_test_p1_01.txt", "unknown"},
+};
+constexpr array day_10_tests_p2{
+    pair{"inputs/2026/day_09_test_p2.txt", "unknown"},
+};
+
 const string day_10_input_file = "inputs/2026/day_10_input_01.txt";
 
-const string day_11_test_file = "inputs/2026/day_11_test_01.txt";
-const string day_11_test2_file = "inputs/2026/day_11_test_02.txt";
+
+constexpr array day_11_tests_p1{
+    pair{"inputs/2026/day_11_test_p1_01.txt", "unknown"},
+};
+constexpr array day_11_tests_p2{
+    pair{"inputs/2026/day_11_test_p2.txt", "unknown"},
+};
 const string day_11_input_file = "inputs/2026/day_11_input_01.txt";
 
-const string day_12_test_file = "inputs/2026/day_12_test_01.txt";
+constexpr array day_12_tests_p1{
+    pair{"inputs/2026/day_12_test_p1_01.txt", "unknown"},
+};
+constexpr array day_12_tests_p2{
+    pair{"inputs/2026/day_12_test_p2.txt", "unknown"},
+};
 const string day_12_input_file = "inputs/2026/day_12_input_01.txt";
 
 #endif //ADVENT_2026_INPUT_FILES_H

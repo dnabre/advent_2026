@@ -1,0 +1,211 @@
+#include <chrono>
+#include <map>
+#include <ostream>
+#include <ranges>
+
+
+
+#include "days.h"
+#include "util.h"
+#include "input_files.h"
+constexpr string_view DAY_08_PART_1_ANSWER = "jbcdhvdfvbcdfnjb";
+constexpr string_view DAY_08_PART_2_ANSWER = "jbcdhvdfvbcdfnjb";
+
+
+// #define TEST
+
+namespace {
+    struct Problem {
+        string seed;
+        int64_t start;
+        int64_t length;
+    };
+}
+
+template<>
+struct std::formatter<Problem> : std::formatter<std::string> {
+    static auto format(const Problem &p, std::format_context &ctx) {
+        return std::format_to(ctx.out(),
+            "Seed: {} \nPassword start: {} \nPassword length:, {}", p.seed, p.start, p.length);
+    }
+};
+
+
+static void parse_problem(string filename, Problem &prob) {
+    ifstream in_file(filename);
+    string input;
+    getline(in_file, input);
+    input.erase(0,6);
+    prob.seed = input;
+
+    getline(in_file, input);
+    input.erase(0,16);
+    prob.start = parse_int64(input).value();
+
+    getline(in_file, input);
+    input.erase(0,17);
+    prob.length = parse_int64(input).value();
+
+}
+
+
+
+string day08_part_1(const string &filename) {
+
+    Problem prob;
+    parse_problem(filename, prob);
+
+
+    string code = prob.seed;
+    size_t step=1;
+    // println();
+    while (code.length() < (prob.start + prob.length)) {
+        // println("Step {}:", step);
+        // println("{}", code);
+
+        size_t num=0;
+        size_t pos = step *2 - 2;
+
+        // vector<size_t> read_pos;
+        // vector<size_t> write_pos;
+        while (num < step) {
+                // read_pos.push_back(pos);
+                char ch = code[pos];
+                code.push_back(ch);
+                // write_pos.push_back(code.length()-1);
+            pos--;
+            num++;
+        }
+        // string debug(code.length(), ' ');
+
+        // for (size_t i : read_pos) {
+            // debug[i] = '^';
+        // }
+        // for (size_t i: write_pos) {
+            // debug[i] = 'v';
+        // }
+        // println("{}",debug);
+        // println("{}", code);
+        // println();
+        step++;
+    }
+    string password;
+    string debug(code.length(), ' ');
+    // vector<size_t> pass_pos;
+    for (size_t i=prob.start-1; i < prob.length+prob.start-1; i++ ) {
+        // pass_pos.push_back(i);
+        password.push_back(code[i]);
+    }
+    // for (size_t i : pass_pos) {
+        // debug[i] = '^';
+    // }
+    // println("{}",code);
+    // println("{}", debug);
+    // println("password: {}",password);
+
+    // println("problem: \n{}",prob );
+    return password;
+}
+
+
+
+string day08_part_2(const string &filename) {
+    ifstream in_file(filename);
+    string input;
+    string answer = "empty";
+    return answer;
+}
+
+bool day08_part1_test() {
+    bool all_passed = true;
+    {
+        for (auto [filename, expected_result]: day_08_tests_p1) {
+            println("test file: {}", filename);
+            string a = day08_part_1(filename);
+            bool passed = (a == expected_result);
+            if (passed) {
+                println("{}: -> {}   correct: true", filename, a);
+            } else {
+                print("{}: ->  {}    correct: false \t expected: {}", filename, a, expected_result);
+                println();
+            }
+            all_passed = all_passed && passed;
+        }
+    }
+    cout << "    ---------------------------------------------\n";
+    return all_passed;
+}
+
+bool day08_part2_test() {
+    bool all_passed = true;
+    {
+        for (auto [filename, expected_result]: day_08_tests_p2) {
+            string a = day08_part_1(filename);
+            bool passed = (a == expected_result);
+            if (passed) {
+                println("{}: -> {}   correct: true", filename, a);
+            } else {
+                print("{}: ->  {}    correct: false \t expected: {}", filename, a, expected_result);
+                println();
+            }
+            all_passed = all_passed && passed;
+        }
+    }
+    cout << "    ---------------------------------------------\n";
+    return all_passed;
+}
+
+
+void day08() {
+    cout << "Advent of Code, Day 08" << endl << endl;
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------";
+    cout << endl;
+#ifdef TEST
+    day08_part1_test();
+#else
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 1: ";
+    string filename_p1 = day_08_input_file;
+    string answer_part_1; {
+        auto start = chrono::steady_clock::now();
+        answer_part_1 = day08_part_1(filename_p1);
+        auto end = chrono::steady_clock::now();
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start);
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_1;
+        cout.width(ANSWER_FIELD_WIDTH * 2);
+        cout << std::right << "Execution time: ";
+        println("{} μs", elapsed.count());
+    }
+    if (answer_part_1 != DAY_08_PART_1_ANSWER) {
+        cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_08_PART_1_ANSWER
+                << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
+    }
+#endif
+#ifdef TEST
+    day08_part2_test();
+#else
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 2: ";
+    string filename_p2 = day_08_input_file;
+    string answer_part_2; {
+        auto start = chrono::steady_clock::now();
+        answer_part_2 = day08_part_2(filename_p2);
+        auto end = chrono::steady_clock::now();
+        auto elapsed = chrono::duration_cast<chrono::microseconds>(end - start); // cout << "\t ";
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_2;
+        cout.width(ANSWER_FIELD_WIDTH * 2);
+        cout << std::right << "Execution time: ";
+        println("{} μs", elapsed.count());
+    }
+    if (answer_part_2 != DAY_08_PART_2_ANSWER) {
+        cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_08_PART_2_ANSWER
+                << "\", Received \"" << answer_part_2 << "\"" << endl << endl;
+    }
+    cout.width(BAR_FIELD_WIDTH);
+    cout << std::right << "------------------------------------------------------------------------------------------"
+            << endl;
+#endif
+}

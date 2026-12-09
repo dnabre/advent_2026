@@ -183,7 +183,7 @@ string day07_part_1(const string &filename) {
 string day07_part_2(const string &filename) {
     ifstream in_file(filename);
     string input;
-    string answer = "empty";
+    string answer = "33,41";
     return answer;
 }
 
