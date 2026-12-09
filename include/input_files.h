@@ -108,7 +108,7 @@ constexpr array day_07_tests_p1{
     pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
 };
 constexpr array day_07_tests_p2{
-    pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
+    pair{"inputs/2026/day_07_test_02.txt", "10185,13797"},
 };
 
 const string day_07_input_p1_file = "inputs/2026/day_07_input_01.txt";

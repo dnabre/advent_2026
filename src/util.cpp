@@ -73,3 +73,23 @@ void print_execution_time(chrono::steady_clock::time_point start,chrono::steady_
         println("{} μs", elapsed.count());
     }
 }
+
+
+
+
+template <std::integral T>
+T safe_int_div(T num, T denom)
+{
+    if (denom == 0)
+        throw std::runtime_error("Division by zero");
+
+    if constexpr (std::signed_integral<T>) {
+        if (num == std::numeric_limits<T>::min() && denom == -1)
+            throw std::overflow_error("Integer division overflow");
+    }
+
+    if (num % denom != 0)
+        throw std::runtime_error("Integer division would discard a fraction");
+
+    return num / denom;
+}
