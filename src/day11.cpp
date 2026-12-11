@@ -52,41 +52,28 @@ namespace {
     };
     struct Range {
         // inclusive
-        int64_t left;
-        int64_t right;
-        Range add(int64_t value) {
-            return {left + value, right + value};
-        }
-        Range sub(int64_t value) {
-            return {left - value, right - value};
-        }
-
-        vector<Range> less_than(int64_t value) {
+        const int64_t left;
+        const int64_t right;
+        optional<Range> less_than(int64_t value) const {
             vector<Range> res;
-            if (value > right) {
-                res.push_back(*this);
-            } else  if (value < left) {
+            if (right < value) {
+                return Range(left, right);
+            } else if (value < left) {
+                return nullopt;
                 // do nothing
             } else {
-            // value is in middle, split
-            Range nr = Range{left,  value -1};
-                res.push_back(nr);
+                // value is in middle, split
+                return Range(left, value - 1);
             }
-            return res;
         }
-        vector<Range> greater_than(int64_t value) {
-            vector<Range> res;
+        optional<Range> greater_than(int64_t value) const {
             if (value < left) {
-                res.push_back(*this);
-            }
-            else if (value > right) {
-                // do nothing
+                return Range(left, right);
+            } else if (value > right) {
+                return nullopt;
             } else {
-            Range nr =Range{value + 1, right};
-                res.push_back(nr);
-        }
-            return res;
-
+                return Range(value + 1, right);
+            }
         }
         size_t size() {
             return 1 + right - left;
@@ -174,42 +161,39 @@ static Instruct parse_instruction(const string &input) {
     }
     return ins;
 }
-
-
-vector<Range> range_acc_math(Range r, Instruct ins)  {
-    int64_t o_left, o_right;
-    if (ins.dir == acc_dir::PLUS) {
-        o_left = r.left - ins.amount;
-        o_right = r.right - ins.amount;
-        // return {left - ins.amount, right - ins.amount};
-    } else {
-        // acc - range
-        // return {ins.amount + left, ins.amount + right};
-        o_left = ins.amount + r.left;
-        o_right = ins.amount + r.right;
-    }
-    Range n_r = {o_left, o_right};
-    if (ins.type == if_type::ALWAYS) {
-        return {n_r};
-    } else {
-        if (ins.type == if_type::GREATER_THAN) {
-            auto qw = n_r.greater_than(ins.if_amount);
-               println("qw: {}", qw);
-            return  qw;
-            // /10 : acc = 4769 - acc if acc > 2385
-        } else if (ins.type == if_type::LESS_THAN) {
-            auto qw = n_r.less_than(ins.if_amount);
-            println("qw: {}", qw);
-            return  qw;
-
-        } else {
-            println("error, unknown if_type: {}", to_string_if_type(ins.type));
-            exit(-1);
-        }
-    }
-}
-
-
+//
+// vector<Range> range_acc_math(Range r, Instruct ins)  {
+//     int64_t o_left, o_right;
+//     if (ins.dir == acc_dir::PLUS) {
+//         o_left = r.left - ins.amount;
+//         o_right = r.right - ins.amount;
+//         // return {left - ins.amount, right - ins.amount};
+//     } else {
+//         // acc - range
+//         // return {ins.amount + left, ins.amount + right};
+//         o_left = ins.amount + r.left;
+//         o_right = ins.amount + r.right;
+//     }
+//     Range n_r = {o_left, o_right};
+//     if (ins.type == if_type::ALWAYS) {
+//         return {n_r};
+//     } else {
+//         if (ins.type == if_type::GREATER_THAN) {
+//             auto qw = n_r.greater_than(ins.if_amount);
+//                println("qw: {}", qw);
+//             return  qw;
+//             // /10 : acc = 4769 - acc if acc > 2385
+//         } else if (ins.type == if_type::LESS_THAN) {
+//             auto qw = n_r.less_than(ins.if_amount);
+//             println("qw: {}", qw);
+//             return  qw;
+//
+//         } else {
+//             println("error, unknown if_type: {}", to_string_if_type(ins.type));
+//             exit(-1);
+//         }
+//     }
+// }
 string day11_part_1(const string &filename) {
     ifstream in_file(filename);
     vector<Instruct> code;
@@ -221,6 +205,33 @@ string day11_part_1(const string &filename) {
     string answer = to_string(acc);
     return answer;
 }
+vector<Range> undo_instruction(const Instruct & ins, Range r) {
+    int64_t o_left, o_right;
+    if (ins.dir==acc_dir::PLUS) {
+        o_left = r.left - ins.amount;
+        o_right = r.right - ins.amount;
+    } else {
+        o_left = r.left - ins.amount;
+        o_right = r.right - ins.amount;
+    }
+    Range o_r = Range(o_left, o_right);
+    switch (ins.type) {
+        case if_type::LESS_THAN:
+            // brain not working
+            break;
+        case if_type::GREATER_THAN:
+            break;
+        case if_type::ALWAYS:
+            return {o_r};
+            break;
+    }
+    return {r};
+
+
+
+
+}
+
 string day11_part_2(const string &filename) {
     ifstream in_file(filename);
     println("\n code is from file: {}", filename);
@@ -229,44 +240,26 @@ string day11_part_2(const string &filename) {
     while (getline(in_file, input)) {
         code.push_back(parse_instruction(input));
     }
-    Range initlal(ACC_START_VALUE, ACC_START_VALUE+1000);
-    println("initial: {}", initlal);
-    println("initial lt 5000: {}", initlal.less_than(5000));
-    println("initial lt 2500: {}", initlal.less_than(2000));
-    println("initial lt 2000: {}", initlal.less_than(2000));
-    println("initial lt 50: {}", initlal.less_than(50));
-
-
-
-    return "empty";
-
-    println("initial: {}", initlal);
-    vector<Range> rs;
-    rs.push_back(initlal);
-    println("rs: {}", rs);
-    for (int64_t i = code.size() - 1; i >= 0; i--) {
-        println("{:4} : {:30} \t {}", i, code[i], rs);
+    Range initlal(ACC_START_VALUE, ACC_START_VALUE );
+    vector<Range> ranges;
+    ranges.push_back(initlal);
+    println("\t {}", ranges);
+    for (int64_t i=code.size()-1; i > 0 ; i--) {
         Instruct ins = code[i];
-        vector<Range> step_rs;
-        println("ins.type: {}", to_string_if_type(ins.type));
-        println("ins: {}", ins);
-        for (Range r: rs) {
-            vector<Range> new_rs = range_acc_math(r,ins);
-            println("new_rs: {}", new_rs);
-            for (Range nr: new_rs) {
-                println("\t nr: {}", nr);
-                int64_t n_left, n_right;
-                n_left = run_ins(ins, nr.left);
-                n_right = run_ins(ins, nr.right);
-                println("\t\t math: ({}, {}) \t \t nn", n_left, n_right);
-                step_rs.push_back(nr);
-            }
-            // println("rs: {}", rs);
-            println("step_rs: {}", step_rs);
-            rs = step_rs;
+        println("{:4}:\t {}",i, ins);
+        for (Range r: ranges) {
+            vector<Range> new_sub_ranges = undo_instruction(ins, r);
+
         }
+
+
+
+
     }
-    println("\n done");
+
+
+
+
     int64_t acc = 2;
     string answer = to_string(acc);
     return answer;
