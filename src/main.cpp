@@ -17,11 +17,10 @@ int main() {
     day07();
     day08();
 #endif
-    day07();
+    day10();
 
 #ifdef TIME_ALL
     day09();
-    day10();
     day11();
     day12();
 #endif
