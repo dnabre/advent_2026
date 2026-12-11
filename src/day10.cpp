@@ -14,7 +14,6 @@ constexpr string_view DAY_10_PART_2_ANSWER = "33,41";
 #define TEST
 
 namespace {
-
     enum class acc_dir {
         PLUS,
         MINUS
