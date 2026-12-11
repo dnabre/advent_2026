@@ -137,7 +137,7 @@ constexpr array day_09_tests_p2{
 const string day_09_input_file = "inputs/2026/day_09_input_01.txt";
 
 constexpr array day_10_tests_p1{
-    pair{"inputs/2026/day_10_test_p1_01.txt", "3545"},
+    pair{"inputs/2026/day_10_test_p1_01.txt", "unknown"},
 };
 constexpr array day_10_tests_p2{
     pair{"inputs/2026/day_10_test_p2.txt", "unknown"},
@@ -147,12 +147,16 @@ const string day_10_input_file = "inputs/2026/day_10_input_01.txt";
 
 
 constexpr array day_11_tests_p1{
-    pair{"inputs/2026/day_11_test_p1_01.txt", "unknown"},
+    pair{"inputs/2026/day_11_test_p1_01.txt", "3545"},
 };
 constexpr array day_11_tests_p2{
-    pair{"inputs/2026/day_11_test_p2.txt", "unknown"},
+    pair{"inputs/2026/day_11_test_p2_01.txt", "40"},
 };
 const string day_11_input_file = "inputs/2026/day_11_input_01.txt";
+
+
+
+
 
 constexpr array day_12_tests_p1{
     pair{"inputs/2026/day_12_test_p1_01.txt", "unknown"},
