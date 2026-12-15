@@ -71,27 +71,27 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 
   <tr>
     <td><a href="https://adventofcode.com/2026/day/9">Day 9: Peaceful Parlor </a></td>
-    <td></td>
+    <td>Pathing Find in Grid</td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> </a></td>
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/10">Day 10:</a></td>
-    <td></td>
+    <td><a href="https://adventofcode.com/2026/day/10">Day 10: Icy Expanse</a></td>
+    <td>State Search</td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day10.cpp"> </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day10.cpp"> </a></td>
   </tr>
 
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/11">Day 11:</a></td>
-    <td></td>
+    <td><a href="https://adventofcode.com/2026/day/11">Day 11: Sprawling Warehouse</a></td>
+    <td>VM with tracing execution backwards</td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day11.cpp"> </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day11.cpp"> </a></td>
   </tr>
   <tr>
-    <td><a href="https://adventofcode.com/2026/day/12">Day 12:  </a></td>
-    <td>  </td>
+    <td><a href="https://adventofcode.com/2026/day/12">Day 12: Unfathomable Workshop </a></td>
+    <td> Shortest Path on Unmannably Large Recursive Map </td>
     <td> <a href="https://github.com/dnabre/advent_2026/blob/master/src/day12.cpp"> </a></td>
     <td> <a href="https://github.com/dnabre/advent_2026/blob/master/src/day12.cpp"> </a></td>
   </tr>
