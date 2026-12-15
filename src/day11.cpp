@@ -1,5 +1,4 @@
 #include <chrono>
-#include <map>
 #include <ostream>
 #include <ranges>
 #include <stack>
@@ -10,6 +9,8 @@
 #include <print>
 #include <vector>
 #include <cstdint>
+#include <unordered_set>
+#include <algorithm>
 constexpr string_view DAY_11_PART_1_ANSWER = "13059428";
 constexpr string_view DAY_11_PART_2_ANSWER = "142216182003510";
 constexpr int64_t ACC_START_VALUE = 2026L;
@@ -18,7 +19,11 @@ const vector<int64_t> PART2_TEST_RANGE = {
     448, 449, 450, 455, 456, 459, 460, 463, 464, 469, 470, 471, 472, 477,
     478, 481, 486, 489, 490, 495, 496, 497, 498, 503, 504, 507
 };
-#define TEST
+constexpr int64_t range_min = std::numeric_limits<int64_t>::min();
+constexpr int64_t range_max = std::numeric_limits<int64_t>::max();
+
+// #define TEST
+
 namespace {
     enum class acc_dir {
         PLUS,
@@ -33,83 +38,44 @@ namespace {
         switch (f) {
             case if_type::LESS_THAN:
                 return "if_type::LESS_THAN";
-                break;
             case if_type::GREATER_THAN:
                 return "if_type::GREATER_THAN";
-                break;
             case if_type::ALWAYS:
                 return "if_type::ALWAYS";
-                break;
             default:
                 return "garage";
         }
     }
     struct Instruct {
-        acc_dir dir;
+        acc_dir dir{};
         if_type type = if_type::ALWAYS;
-        int64_t amount;
-        int64_t if_amount;
+        int64_t amount{};
+        int64_t if_amount{};
     };
     struct Range {
-        // inclusive
-        const int64_t left;
-        const int64_t right;
-        optional<Range> less_than(int64_t value) const {
-            vector<Range> res;
-            if (right < value) {
-                return Range(left, right);
-            } else if (value < left) {
-                return nullopt;
-                // do nothing
-            } else {
-                // value is in middle, split
-                return Range(left, value - 1);
-            }
-        }
-        optional<Range> greater_than(int64_t value) const {
-            if (value < left) {
-                return Range(left, right);
-            } else if (value > right) {
-                return nullopt;
-            } else {
-                return Range(value + 1, right);
-            }
-        }
-        size_t size() {
-            return 1 + right - left;
-        }
+        int64_t left;
+        int64_t right;
+        auto operator<=>(this Range const &, Range const &) = default; // so we can sort them
     };
 }
 template<>
-struct std::formatter<Instruct> : std::formatter<std::string> {
-    static auto format(const Instruct &p, std::format_context &ctx) {
-        string sb = "acc = ";
-        if (p.dir == acc_dir::PLUS) {
-            sb += std::format("acc + {}", p.amount);
-        } else {
-            sb += std::format("{} - acc", p.amount);
-        }
+struct std::formatter<Instruct> {
+    constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
+    auto format(const Instruct &p, std::format_context &ctx) const {
+        auto out = ctx.out();
+        out = (p.dir == acc_dir::PLUS)
+            ? std::format_to(out, "acc = acc + {}", p.amount)
+            : std::format_to(out, "acc = {} - acc", p.amount);
         if (p.type != if_type::ALWAYS) {
-            if (p.type == if_type::GREATER_THAN) {
-                sb += std::format(" if acc > {}", p.if_amount);
-            } else {
-                sb += std::format(" if acc > {}", p.if_amount);
-            }
+            out = std::format_to(out, " if acc {} {}",
+                              p.type == if_type::LESS_THAN ? '<' : '>', p.if_amount);
         }
-        return std::format_to(ctx.out(), "{}", sb);
+
+        return out;
     }
 };
-template<>
-struct std::formatter<Range> {
-    constexpr auto parse(std::format_parse_context &ctx) {
-        return ctx.begin();
-    }
-    template<class FormatContext>
-    auto format(const Range &p, FormatContext &ctx) const {
-        return std::format_to(ctx.out(), "[{},{}]", p.left, p.right);
-    }
-};
-int64_t run_ins(const Instruct &ins, int64_t start_acc) {
+
+static int64_t run_ins(const Instruct &ins, int64_t start_acc) {
     int64_t acc = start_acc;
     bool run = false;
     switch (ins.type) {
@@ -132,9 +98,9 @@ int64_t run_ins(const Instruct &ins, int64_t start_acc) {
     }
     return acc;
 }
-int64_t run_code(const vector<Instruct> &code, int64_t start_acc) {
-    int64_t acc = start_acc;
-    for (Instruct ins: code) {
+static int64_t run_code(const vector<Instruct> &code) {
+    int64_t acc = ACC_START_VALUE;
+    for (const Instruct &ins: code) {
         acc = run_ins(ins, acc);
     }
     return acc;
@@ -161,39 +127,6 @@ static Instruct parse_instruction(const string &input) {
     }
     return ins;
 }
-//
-// vector<Range> range_acc_math(Range r, Instruct ins)  {
-//     int64_t o_left, o_right;
-//     if (ins.dir == acc_dir::PLUS) {
-//         o_left = r.left - ins.amount;
-//         o_right = r.right - ins.amount;
-//         // return {left - ins.amount, right - ins.amount};
-//     } else {
-//         // acc - range
-//         // return {ins.amount + left, ins.amount + right};
-//         o_left = ins.amount + r.left;
-//         o_right = ins.amount + r.right;
-//     }
-//     Range n_r = {o_left, o_right};
-//     if (ins.type == if_type::ALWAYS) {
-//         return {n_r};
-//     } else {
-//         if (ins.type == if_type::GREATER_THAN) {
-//             auto qw = n_r.greater_than(ins.if_amount);
-//                println("qw: {}", qw);
-//             return  qw;
-//             // /10 : acc = 4769 - acc if acc > 2385
-//         } else if (ins.type == if_type::LESS_THAN) {
-//             auto qw = n_r.less_than(ins.if_amount);
-//             println("qw: {}", qw);
-//             return  qw;
-//
-//         } else {
-//             println("error, unknown if_type: {}", to_string_if_type(ins.type));
-//             exit(-1);
-//         }
-//     }
-// }
 string day11_part_1(const string &filename) {
     ifstream in_file(filename);
     vector<Instruct> code;
@@ -201,68 +134,83 @@ string day11_part_1(const string &filename) {
     while (getline(in_file, input)) {
         code.push_back(parse_instruction(input));
     }
-    int64_t acc = run_code(code, ACC_START_VALUE);
+    int64_t acc = run_code(code);
     string answer = to_string(acc);
     return answer;
 }
-vector<Range> undo_instruction(const Instruct & ins, Range r) {
-    int64_t o_left, o_right;
-    if (ins.dir==acc_dir::PLUS) {
-        o_left = r.left - ins.amount;
-        o_right = r.right - ins.amount;
+static int64_t undo_math(int64_t out, int64_t amount, acc_dir dir) {
+    int64_t in;
+    if (dir == acc_dir::PLUS) {
+        in = out - amount;
     } else {
-        o_left = r.left - ins.amount;
-        o_right = r.right - ins.amount;
+        in = amount - out;
     }
-    Range o_r = Range(o_left, o_right);
-    switch (ins.type) {
-        case if_type::LESS_THAN:
-            // brain not working
-            break;
-        case if_type::GREATER_THAN:
-            break;
-        case if_type::ALWAYS:
-            return {o_r};
-            break;
+    return in;
+}
+static Range undo_instruction(const Instruct &ins, Range r) {
+    return ins.dir == acc_dir::PLUS
+               ? Range{r.left - ins.amount, r.right - ins.amount}
+               : Range{ins.amount - r.right, ins.amount - r.left};
+}
+static vector<Range> merge_ranges(vector<Range> in_ranges) {
+    ranges::sort(in_ranges);
+    vector<Range> result;
+    for (const Range &r: in_ranges) {
+        if (!result.empty() && (r.left - result.back().right) <= 1) {
+            result.back().right = max(result.back().right, r.right);
+        } else {
+            result.push_back(r);
+        }
     }
-    return {r};
+    return result;
+}
+static vector<Range> find_inputs_for( vector<Instruct> &code,  vector<Range> &start_ranges) {
+    vector<Range> ranges = start_ranges;
+    for ( Instruct &ins: code | views::reverse) {
+        vector<Range> next;
+        for ( Range &p: ranges) {
+             Range n = undo_instruction(ins, p);
+            switch (ins.type) {
+                case if_type::ALWAYS:
+                    next.push_back(n);
+                    break;
+                case if_type::LESS_THAN:
+                    if (n.left < ins.if_amount)
+                    {   next.push_back({n.left, min(ins.if_amount - 1, n.right)});}
 
+                    if (p.right >= ins.if_amount)
+                    {   next.push_back({max(p.left, ins.if_amount), p.right});}
 
+                    break;
+                case if_type::GREATER_THAN:
+                    if (n.right > ins.if_amount)
+                    {  next.push_back({max(ins.if_amount + 1, n.left), n.right});}
 
+                    if (p.left <= ins.if_amount)
+                    {  next.push_back({p.left, min(ins.if_amount, p.right)});}
 
+                    break;
+            }
+        }
+        ranges = merge_ranges(std::move(next));
+    }
+    return ranges;
 }
 
 string day11_part_2(const string &filename) {
     ifstream in_file(filename);
-    println("\n code is from file: {}", filename);
     vector<Instruct> code;
     string input;
     while (getline(in_file, input)) {
         code.push_back(parse_instruction(input));
     }
-    Range initlal(ACC_START_VALUE, ACC_START_VALUE );
-    vector<Range> ranges;
-    ranges.push_back(initlal);
-    println("\t {}", ranges);
-    for (int64_t i=code.size()-1; i > 0 ; i--) {
-        Instruct ins = code[i];
-        println("{:4}:\t {}",i, ins);
-        for (Range r: ranges) {
-            vector<Range> new_sub_ranges = undo_instruction(ins, r);
-
-        }
-
-
-
-
+    vector<Range> rr{{ACC_START_VALUE, ACC_START_VALUE}};
+    rr = find_inputs_for(code, rr);
+    int64_t total = 0;
+    for (Range const &r: rr) {
+        total += 1 + r.right - r.left;
     }
-
-
-
-
-    int64_t acc = 2;
-    string answer = to_string(acc);
-    return answer;
+    return to_string(total);
 }
 bool day11_part1_test() {
     bool all_passed = true;
@@ -312,7 +260,8 @@ void day11() {
     cout.width(ANSWER_FIELD_WIDTH);
     cout << std::right << "part 1: ";
     string filename_p1 = day_11_input_file;
-    string answer_part_1; {
+    string answer_part_1;
+    {
         auto start = chrono::steady_clock::now();
         answer_part_1 = day11_part_1(filename_p1);
         auto end = chrono::steady_clock::now();
@@ -331,7 +280,8 @@ void day11() {
     cout.width(ANSWER_FIELD_WIDTH);
     cout << std::right << "part 2: ";
     string filename_p2 = day_11_input_file;
-    string answer_part_2; {
+    string answer_part_2;
+    {
         auto start = chrono::steady_clock::now();
         answer_part_2 = day11_part_2(filename_p2);
         auto end = chrono::steady_clock::now();
