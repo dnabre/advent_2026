@@ -14,8 +14,7 @@
 constexpr string_view DAY_11_PART_1_ANSWER = "13059428";
 constexpr string_view DAY_11_PART_2_ANSWER = "142216182003510";
 constexpr int64_t ACC_START_VALUE = 2026L;
-constexpr int64_t range_min = std::numeric_limits<int64_t>::min();
-constexpr int64_t range_max = std::numeric_limits<int64_t>::max();
+
 // #define TEST
 namespace {
     enum class acc_dir {
