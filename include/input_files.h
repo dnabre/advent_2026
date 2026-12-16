@@ -107,6 +107,8 @@ constexpr array day_06_tests_p2{
 
 constexpr array day_07_tests_p1{
     pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
+    pair{ "inputs/2026/day_07_input_01.txt", "17147,16737"},
+
 };
 constexpr array day_07_tests_p2{
     pair{"inputs/2026/day_07_test_p2_01.txt", "0,0"},

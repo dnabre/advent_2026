@@ -135,66 +135,49 @@ static Point find_goal(const string& goal, map<string, Point> locations,
     goals.emplace(goal);
     while (!goals.empty()) {
         const string &top = goals.top();
-        // print("goal: {}", top);
-        // println("\t\t {}", goals);
         if (locations.contains(top)) {
-            // println("\t know location for {}", top);
             goals.pop();
             continue;
         }
         if (offsets.contains(top)) {
             auto [offset_point, distance] = offsets[top];
-            // println("\t know offset for {} is {} from {}", top, distance, offset_point);
             if (locations.contains(offset_point)) {
-                goals.pop();
-                // println("\t\t know location for {} which offsets {} by {}",offset_point,top, distance );
                 Point offset_location = locations[offset_point];
                 Point top_location = offset_location + distance;
-                // println("\t\t{} ({}) + offset ({}) yields {} @ {}", offset_point, offset_location, distance,top, top_location);
                 locations[top] = top_location;
+                goals.pop();
                 continue;
             } else {
-                // println("\t\t location for {} unknown", offset_point);
                 goals.push(offset_point);
                 continue;
             }
         }
         if (mid_points.contains(top)) {
             auto [A, B] = mid_points[top];
-            // println("\t{} is at mid point between {} and {}", top, A, B);
             bool a_good = locations.contains(A);
             bool b_good = locations.contains(B);
             if (a_good && b_good) {
                 Point pA = locations[A];
                 Point pB = locations[B];
-                // println("\t\t location {} ({}) and location {} ({}) known",A,pA, B, pB );
                 Point mP = pA.mid_point(pB);
-                // println("\t\tmidpoint location for {} is {}", top, mP);
                 locations[top] = mP;
                 goals.pop();
                 continue;
             }
             if (!a_good) {
-                // println("\t\t point {} unknown", A);
                 goals.push(A);
             }
             if (!b_good) {
-                // println("\t\t point {} unknown", B);
                 goals.push(B);
             }
             continue;
         }
-        // println("reach bottom of goal search loop without any new deductions, current goal: {}", top);
-        // println("locations[{}] yields {}", top, (locations.contains(top)? "found":"not found" ) );
-        // println("offsets[{}] yields {}", top, offsets.contains(top)?"found":"not found");
         for (const auto&[fst, snd]: offsets | views::values) {
             string o = fst;
             if (top == o) {
-                // println("\toffsets[{}] = ({},{})", key, v_pair.first, v_pair.second);
-                // println("\t\t have offset that refers to {}. offsets[{}]={} ",key,o, v_pair.second);
             }
         }
-        // println("mid_points[{}] yields {}", top, mid_points.contains(top)?"found":"not found");
+
         Point n;
         return n;
     }
@@ -267,7 +250,6 @@ string day07_part_2(const string &filename) {
         } else if (parts[2] == "between") {
             mid_points.emplace(parts[0], pair<string, string>(parts[3], parts[5]));
         } else {
-            // println("offset \t {}", input);
             auto off = Point(parts[2]);
             string offset_label = string(parts[4]);
             string base_label = string(parts[0]);
@@ -276,28 +258,20 @@ string day07_part_2(const string &filename) {
     }
     for (const auto &[z, point]: locations) {
         Instruction ins = At{z, point};
-        //println("At(z:{}, point:{})", z, point);
         instruct_list.push_back(ins);
     }
     for (const auto &[key, pair]: offsets) {
         const auto &[s,p] = pair;
         Instruction ins = From{key, p, s};
-        //println("z: {} From s:{} o:{}", key, s, p);
         instruct_list.push_back(ins);
     }
     for (const auto &[z, value]: mid_points) {
         const auto &[a,b] = value;
         Instruction ins = Between{z, a, b};
-        //println("z: {} Between a:{} b:{}", z, a, b);
         instruct_list.push_back(ins);
     }
     for (const auto &ins: instruct_list) {
         const Equation eq = convertInstructionToEquation(ins);
-        // for (const auto& [name, coeff] : eq.terms) {
-        //     print("{}: {}  ", name, coeff);
-        // }
-        //
-        // println("= ({}, {})", eq.rhs.x, eq.rhs.y);
     }
     unordered_map<string_view, Equation> solved;
     for (const auto &ins: instruct_list) {
@@ -306,14 +280,20 @@ string day07_part_2(const string &filename) {
             eq.eliminate(pivot, known);
         }
         if (eq.terms.empty()) {
+            if (abs(eq.rhs.x) > EPS|| abs(eq.rhs.y) >EPS ) {
+                println("inconsistent row, residual ({}, {})", eq.rhs.x, eq.rhs.y);
+                throw std::runtime_error("inconsistent row");
+            }
             continue;
         }
-        const auto pivot = eq.terms.begin()->first;
-        //println("Pivot: {}", pivot);
-        for ([[maybe_unused]] const auto &[name, coeff]: eq.terms) {
-            //print("{}: {}  ", name, coeff);
+
+        if (eq.terms.empty()) {
+            continue;
         }
-        //println("= ({}, {})", eq.rhs.x, eq.rhs.y);
+
+        const auto pivot = std::ranges::max_element(
+        eq.terms, {}, [](const auto &t) { return std::abs(t.second); })->first;
+
         for (auto &known: solved | views::values) {
             known.eliminate(pivot, eq);
         }
@@ -324,6 +304,10 @@ string day07_part_2(const string &filename) {
         throw std::runtime_error("X missing from solved");
     }
     const auto &row = it->second;
+
+    if (row.terms.size() != 1) {
+        throw std::runtime_error("X is not uniquely determined");
+    }
     const double scale = row.terms.at(PART_2_GOAL);
     const auto x = static_cast<int64_t>(std::round(row.rhs.x / scale));
     const auto y = static_cast<int64_t>(std::round(row.rhs.y / scale));
