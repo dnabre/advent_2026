@@ -56,23 +56,23 @@ const string day_03_input_file = "inputs/2026/day_03_input_01.txt";
 
 
 constexpr array day_04_tests_p1{
-    pair{"inputs/2026/day_04_test_p1_01.txt", 3},
-    pair{"inputs/2026/day_04_test_p1_02.txt", 2},
-    pair{"inputs/2026/day_04_test_p1_03.txt", 5},
-    pair{"inputs/2026/day_04_test_p1_04.txt", 4},
-    pair{"inputs/2026/day_04_test_p1_05.txt", 1},
-    pair{"inputs/2026/day_04_test_p1_06.txt", 1},
+    pair{"inputs/2026/day_04_test_p1_01.txt", "3"},
+    pair{"inputs/2026/day_04_test_p1_02.txt", "2"},
+    pair{"inputs/2026/day_04_test_p1_03.txt", "5"},
+    pair{"inputs/2026/day_04_test_p1_04.txt", "4"},
+    pair{"inputs/2026/day_04_test_p1_05.txt", "1"},
+    pair{"inputs/2026/day_04_test_p1_06.txt", "1"},
 };
 
 constexpr array day_04_tests_p2{
-    pair{"inputs/2026/day_04_test_p2_01.txt", 1},
-    pair{"inputs/2026/day_04_test_p2_02.txt", 1},
-    pair{"inputs/2026/day_04_test_p2_03.txt", 1},
-    pair{"inputs/2026/day_04_test_p2_04.txt", 1},
-    pair{"inputs/2026/day_04_test_p2_05.txt", 6},
-    pair{"inputs/2026/day_04_test_p2_06.txt", 6},
-    pair{"inputs/2026/day_04_test_p2_07.txt", 5},
-    pair{"inputs/2026/day_04_test_p2_08.txt", 196},
+    pair{"inputs/2026/day_04_test_p2_01.txt", "1"},
+    pair{"inputs/2026/day_04_test_p2_02.txt", "1"},
+    pair{"inputs/2026/day_04_test_p2_03.txt", "1"},
+    pair{"inputs/2026/day_04_test_p2_04.txt", "1"},
+    pair{"inputs/2026/day_04_test_p2_05.txt", "6"},
+    pair{"inputs/2026/day_04_test_p2_06.txt", "6"},
+    pair{"inputs/2026/day_04_test_p2_07.txt", "5"},
+    pair{"inputs/2026/day_04_test_p2_08.txt", "196"},
 
 };
 

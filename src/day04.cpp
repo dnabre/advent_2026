@@ -105,7 +105,8 @@ bool day04_part1_test() {
             ifstream in_file(filename);
             string test_line;
             getline(in_file, test_line);
-            size_t a = day4_part_1_line(test_line);
+            size_t a_num = day4_part_1_line(test_line);
+            string a = to_string(a_num);
             bool passed = (a == expected_result);
             if (passed) {
                 println("{}: {} -> {}   correct: true", filename, test_line, a);
@@ -123,13 +124,13 @@ bool day04_part1_test() {
 
 bool day04_part2_test() {
     string filename_p2 = day_04_test_file_02;
-    bool all_passed = true;
+    bool all_passed;
     {
         constexpr size_t DAY04_PART2_TEST = 16;
         string a = day04_part_2(filename_p2);
-            bool passed = (a == to_string(DAY04_PART2_TEST));
-            all_passed = all_passed && passed;
-            if (passed) {
+           all_passed = (a == to_string(DAY04_PART2_TEST));
+
+            if (all_passed) {
                 println("{} -> {}   correct: true", filename_p2, a);
             } else {
                 print("{} -> {}   correct: false \t expected: {}", filename_p2, a, DAY04_PART2_TEST);
