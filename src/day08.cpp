@@ -4,7 +4,7 @@
 #include <ranges>
 #include "days.h"
 #include "util.h"
-#include "input_files.h"
+
 constexpr string_view DAY_08_PART_1_ANSWER = "jbcdhvdfvbcdfnjb";
 constexpr string_view DAY_08_PART_2_ANSWER = "fdhvnjbbvfnjbcdh";
 constexpr uint64_t PART_2_DISPLACEMENT = 100000000000000L;

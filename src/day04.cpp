@@ -6,7 +6,6 @@
 #include <ranges>
 #include <set>
 
-#include "input_files.h"
 
 
 constexpr string_view DAY_04_PART_1_ANSWER = "7874";

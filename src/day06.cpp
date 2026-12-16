@@ -5,7 +5,8 @@
 #include <set>
 #include "days.h"
 #include "util.h"
-#include "input_files.h"
+
+
 constexpr string_view DAY_06_PART_1_ANSWER = "1347";
 constexpr string_view DAY_06_PART_2_ANSWER = "33,41";
 // #define TEST

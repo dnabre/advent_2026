@@ -8,7 +8,7 @@
 #include <algorithm>
 #include "days.h"
 #include "util.h"
-#include "input_files.h"
+
 
 constexpr string_view DAY_07_PART_1_ANSWER = "17147,16737";
 constexpr string_view DAY_07_PART_2_ANSWER = "17124,14708";

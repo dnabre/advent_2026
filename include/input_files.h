@@ -5,6 +5,7 @@
 
 #include <array>
 
+using namespace  std;
 
 
 const string day_01_test_file = "inputs/2026/day_01_test_01.txt";

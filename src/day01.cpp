@@ -1,15 +1,12 @@
-#include "days.h"
-#include "util.h"
+
 #include <algorithm>
-
 #include <fstream>
-
-#include "input_files.h"
 #include <iostream>
 #include <map>
 #include <ranges>
 #include <vector>
 
+#include "days.h"
 #include "util.h"
 using namespace std;
 

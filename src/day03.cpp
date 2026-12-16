@@ -2,7 +2,6 @@
 #include "util.h"
 
 
-#include "input_files.h"
 
 
 constexpr string_view DAY_03_PART_1_ANSWER = "355";
