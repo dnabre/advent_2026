@@ -243,33 +243,18 @@ string day07_part_2(const string &filename) {
     while (getline(in_file, read_input)) {
         input_lines.push_back(read_input);
     }
+
     for (const auto& input: input_lines) {
         vector<string_view> parts = split(input, ' ');
         if (parts[2] == "at") {
-            locations.emplace(parts[0], Point(parts[3]));
+            instruct_list.emplace_back(At{parts[0], Point(parts[3])});
         } else if (parts[2] == "between") {
-            mid_points.emplace(parts[0], pair<string, string>(parts[3], parts[5]));
+             instruct_list.emplace_back(Between{parts[0], parts[3], parts[5]});
         } else {
-            auto off = Point(parts[2]);
-            string offset_label = string(parts[4]);
-            string base_label = string(parts[0]);
-            offsets.emplace(base_label, pair<string, Point>(offset_label, off));
+            instruct_list.emplace_back(From{ parts[0],Point(parts[2]), parts[4]});
         }
     }
-    for (const auto &[z, point]: locations) {
-        Instruction ins = At{z, point};
-        instruct_list.push_back(ins);
-    }
-    for (const auto &[key, pair]: offsets) {
-        const auto &[s,p] = pair;
-        Instruction ins = From{key, p, s};
-        instruct_list.push_back(ins);
-    }
-    for (const auto &[z, value]: mid_points) {
-        const auto &[a,b] = value;
-        Instruction ins = Between{z, a, b};
-        instruct_list.push_back(ins);
-    }
+
     for (const auto &ins: instruct_list) {
         const Equation eq = convertInstructionToEquation(ins);
     }
