@@ -14,7 +14,6 @@ constexpr string_view DAY_04_PART_2_ANSWER = "1772";
 
 // #define TEST
 
-constexpr string_view STATES = string_view{"roygbv"};
 
 
 /*
