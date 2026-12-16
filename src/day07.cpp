@@ -13,7 +13,8 @@ constexpr string_view DAY_07_PART_1_ANSWER = "17147,16737";
 constexpr string_view DAY_07_PART_2_ANSWER = "17124,14708";
 constexpr string PART_1_GOAL = "SHOVEL";
 constexpr string PART_2_GOAL = "X";
-constexpr double EPS = 1e-9;
+// constexpr double EPS = 1e-9;
+constexpr double EPS = 0.0f;
 #define TEST
 namespace {
     struct Point {
@@ -226,8 +227,8 @@ struct Equation {
 
         rhs.x -= factor * other.rhs.x;
         rhs.y -= factor * other.rhs.y;
-
-        std::erase_if(terms, [](const auto& entry) {
+        terms.erase(var);
+        erase_if(terms, [](const auto& entry) {
             return std::abs(entry.second) <= EPS;
         });
     }
@@ -293,42 +294,82 @@ static Equation convertInstructionToEquation(const variant<At, From, Between> &i
 
     return Equation(terms, rhs);
 }
+int check_answer(vector<Instruction> instruct_list, unordered_map<string_view, Equation> solved) {
+   int checked = 0, skipped = 0, bad = 0;
+        for (const auto &ins : instruct_list) {
+            const Equation eq = convertInstructionToEquation(ins);   // fresh, unreduced
+            double sx = 0, sy = 0;
+            bool known = true;
+            for (const auto &[name, coeff] : eq.terms) {
+                const auto p = solved.find(name);
+                if (p == solved.end() || p->second.terms.size() != 1) {
+                    known = false;                  // this point isn't pinned down
+                    break;
+                }
+                const double scale = p->second.terms.at(name);
+                sx += coeff * p->second.rhs.x / scale;
+                sy += coeff * p->second.rhs.y / scale;
+            }
+            if (!known) {
+                ++skipped;
+                continue;
+            }
+            ++checked;
+            if (std::abs(sx - eq.rhs.x) > 1e-6 || std::abs(sy - eq.rhs.y) > 1e-6) {
+                ++bad;
+            }
+        }
+        std::println("checked: {}, skipped: {}, bad: {}", checked, skipped, bad);
+        return bad;
+
+
+
+}
 string day07_part_2(const string &filename) {
     ifstream in_file(filename);
-    string input;
-    map<string, Point> locations;
-    map<string, pair<string, Point> > offsets;
-    map<string, pair<string, string> > mid_points;
+    string read_input;
+    multimap<string, Point> locations;
+    multimap<string, pair<string, Point> > offsets;
+    multimap<string, pair<string, string> > mid_points;
     vector<Instruction> instruct_list;
-    while (getline(in_file, input)) {
+
+    vector<string> input_lines;
+    while (getline(in_file, read_input)) {
+        input_lines.push_back(read_input);
+    }
+
+    for (const auto input: input_lines)
+    {
         vector<string_view> parts = split(input, ' ');
         if (parts[2] == "at") {
-            locations[string(parts[0])] = Point(parts[3]);
+            locations.emplace(parts[0], Point(parts[3]));
         } else if (parts[2] == "between") {
-            mid_points[string(parts[0])] = pair<string, string>(parts[3], parts[5]);
+            mid_points.emplace(parts[0], pair<string, string>(parts[3], parts[5]));
         } else {
             // println("offset \t {}", input);
             Point off = Point(parts[2]);
             string offset_label = string(parts[4]);
             string base_label = string(parts[0]);
-            offsets[base_label] = pair<string, Point>(offset_label, off);
+            offsets.emplace(base_label, pair<string, Point>(offset_label, off));
         }
+
     }
+
     for (const auto &[z, point]: locations) {
         Instruction ins = At{z, point};
-        println("At(z:{}, point:{})", z, point);
+        //println("At(z:{}, point:{})", z, point);
         instruct_list.push_back(ins);
     }
     for (const auto &[key, pair]: offsets) {
         const auto &[s,p] = pair;
         Instruction ins = From{key, p, s};
-        println("z: {} From s:{} o:{}", key, s, p);
+        //println("z: {} From s:{} o:{}", key, s, p);
         instruct_list.push_back(ins);
     }
     for (const auto &[z, value]: mid_points) {
         const auto &[a,b] = value;
         Instruction ins = Between{z, a, b};
-        println("z: {} Between a:{} b:{}", z, a, b);
+        //println("z: {} Between a:{} b:{}", z, a, b);
         instruct_list.push_back(ins);
     }
     println("instruction count: {}", instruct_list.size());
@@ -336,11 +377,11 @@ string day07_part_2(const string &filename) {
     for (const auto& ins : instruct_list) {
         const Equation eq = convertInstructionToEquation(ins);
 
-        for (const auto& [name, coeff] : eq.terms) {
-            std::print("{}: {}  ", name, coeff);
-        }
-
-        std::println("= ({}, {})", eq.rhs.x, eq.rhs.y);
+        // for (const auto& [name, coeff] : eq.terms) {
+        //     print("{}: {}  ", name, coeff);
+        // }
+        //
+        // println("= ({}, {})", eq.rhs.x, eq.rhs.y);
     }
 
 
@@ -355,13 +396,13 @@ string day07_part_2(const string &filename) {
             continue;
         }
         const auto pivot = eq.terms.begin()->first;
-        std::println("Pivot: {}", pivot);
+        //println("Pivot: {}", pivot);
 
         for (const auto& [name, coeff] : eq.terms) {
-            std::print("{}: {}  ", name, coeff);
+            //print("{}: {}  ", name, coeff);
         }
 
-        std::println("= ({}, {})", eq.rhs.x, eq.rhs.y);
+        //println("= ({}, {})", eq.rhs.x, eq.rhs.y);
 
 
         for (auto &[known_pivot, known]: solved) {
@@ -380,15 +421,19 @@ string day07_part_2(const string &filename) {
 
     const auto& row = it->second;
 
-    std::println("Final equation:");
+    println("Final equation:");
 
     for (const auto& [name, coeff] : row.terms) {
-        std::println("  [{}] = {}", name, coeff);
+        //println("  [{}] = {}", name, coeff);
     }
 
-    std::println("RHS: ({}, {})", row.rhs.x, row.rhs.y);
+    println("RHS: ({}, {})", row.rhs.x, row.rhs.y);
 
     const auto scale_it = row.terms.find("X");
+
+
+
+
 
     if (scale_it == row.terms.end()) {
         throw std::runtime_error("X missing from equation terms");
@@ -397,34 +442,17 @@ string day07_part_2(const string &filename) {
 
 
 
-
-
-
-
-
-
-    // const auto it = solved.find("X");
-    // if (it==solved.end()  || it->second.terms.size() != 1) {
-    // println("X isn't pinned down by the instructions");
-    //     return "error";
-    //     }
-    // const Equation& row = it->second;
-    //
-    // const auto scale_it = row.terms.find("X)");
-    // // if (scale_it == row.terms.end()) {
-    // //     throw std::runtime_error("Solving");
-    // // }
-
-
     const double scale = row.terms.at("X");
 
     const int64_t x = static_cast<int64_t>(
         std::round(row.rhs.x / scale));
+        println("diff x ({}) to row.rhs.x/scale ({}) : {}", x,row.rhs.x / scale, static_cast<double>(x) - (row.rhs.x / scale) );
+
 
     const int64_t y = static_cast<int64_t>(
         std::round(row.rhs.y / scale));
-
-    return std::format("{},{}", x, y);
+    println("diff y ({}) to row.rhs.y/scale ({}) : {}", y,row.rhs.y / scale, static_cast<double>(y) - (row.rhs.y / scale) );
+    println("{}", std::format("final : {},{}", x, y));
 
 
     //
@@ -438,7 +466,7 @@ string day07_part_2(const string &filename) {
     //     std::round(row.rhs.y / scale));
     //
     //
-    // return std::format("{},{}", x, y);
+    return std::format("{},{}", x, y);
 
 
 }

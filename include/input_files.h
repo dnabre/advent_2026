@@ -108,7 +108,14 @@ constexpr array day_07_tests_p1{
     pair{"inputs/2026/day_07_test_01.txt", "10185,13797"},
 };
 constexpr array day_07_tests_p2{
-    pair{"inputs/2026/day_07_test_02.txt", "10185,13797"},
+    pair{"inputs/2026/day_07_test_p2_01.txt", "0,0"},
+    pair{"inputs/2026/day_07_test_p2_02.txt", "0,0"},
+    pair{"inputs/2026/day_07_test_p2_03.txt", "10,0"},
+    pair{"inputs/2026/day_07_test_p2_04.txt", "10,-8"},
+    pair{"inputs/2026/day_07_test_p2_05.txt", "0,2"},
+    pair{"inputs/2026/day_07_test_p2_06.txt", "-5,-5"},
+    pair{"inputs/2026/day_07_test_p2_07.txt", "1,1"},
+    pair{"inputs/2026/day_07_test_p2_08.txt", "100,100"},
 };
 
 const string day_07_input_p1_file = "inputs/2026/day_07_input_01.txt";
