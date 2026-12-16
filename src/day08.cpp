@@ -51,7 +51,7 @@ static void parse_problem(const string &filename, Problem &prob) {
  *  pos 12 (step 4, slot 1) was copied from position 2*4 - 2 -1 = 5
  *  slot p came from position 2n - 2 - p
  */
-char reduce_index(const string& seed, uint64_t idx) {
+static char reduce_index(const string& seed, uint64_t idx) {
     // reduce idx until it fits within seed
     while (idx >= seed.length()) {
         // How many character past the  seed are we?
@@ -78,7 +78,7 @@ string day08_part_1(const string &filename) {
     string code = prob.seed;
     uint64_t step = 1;
     // println();
-    while (code.length() < (prob.start + prob.length)) {
+    while (code.length() < (static_cast<size_t>(prob.start) + prob.length)) {
         // println("Step {}:", step);
         // println("{}", code);
         uint64_t num = 0;
@@ -108,7 +108,7 @@ string day08_part_1(const string &filename) {
     string password;
     string debug(code.length(), ' ');
     // vector<uint64_t> pass_pos;
-    for (uint64_t i = prob.start - 1; i < prob.length + prob.start - 1; i++) {
+    for (uint64_t i = prob.start - 1; i < static_cast<uint64_t>(prob.length) + prob.start - 1; i++) {
         // pass_pos.push_back(i);
         password.push_back(code[i]);
     }
