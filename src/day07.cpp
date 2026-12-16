@@ -5,17 +5,17 @@
 #include <set>
 #include <stack>
 #include <unordered_map>
-
+#include <algorithm>
 #include "days.h"
 #include "util.h"
 #include "input_files.h"
+
 constexpr string_view DAY_07_PART_1_ANSWER = "17147,16737";
 constexpr string_view DAY_07_PART_2_ANSWER = "17124,14708";
 constexpr string PART_1_GOAL = "SHOVEL";
 constexpr string PART_2_GOAL = "X";
-// constexpr double EPS = 1e-9;
-constexpr double EPS = 0.0f;
-#define TEST
+constexpr double EPS = 1e-9;
+// #define TEST
 namespace {
     struct Point {
         int64_t x{};
@@ -29,9 +29,8 @@ namespace {
         }
         Point() : x(-1), y(-1) {
         }
-        Point(int64_t xx, int64_t yy) : x(xx), y(yy) {
-        }
-        Point mid_point(const Point &other) const {
+        Point(int64_t a, int64_t b) : x(a), y(b){}
+        [[nodiscard]] Point mid_point(const Point &other) const {
             int64_t m_x = (x + other.x) / 2;
             int64_t m_y = (y + other.y) / 2;
             return {m_x, m_y};
@@ -49,8 +48,7 @@ namespace {
         double y{};
         Foint() : x(-1.0), y(-1.0) {
         }
-        Foint(double xx, double yy) : x(xx), y(yy) {
-        }
+        Foint(double xx, double yy) : x(xx), y(yy) {} // NOLINT
         Foint(const Point &p) {
             x = static_cast<double>(p.x);
             y = static_cast<double>(p.y);
@@ -66,6 +64,57 @@ namespace {
             return {x - other.x, y - other.y};
         }
     };
+    struct Equation {
+        map<string_view, double> terms;
+        Foint rhs;
+        void eliminate(string_view var, const Equation &other) {
+            auto mine_it = terms.find(var);
+            if (mine_it == terms.end()) {
+                return;
+            }
+            if (this == &other) {
+                throw std::logic_error("Cannot eliminate equation using itself");
+            }
+            const double mine = mine_it->second;
+            const double other_coeff = other.terms.at(var);
+            if (std::abs(other_coeff) <= EPS) {
+                throw std::runtime_error("Invalid pivot coefficient");
+            }
+            const double factor = mine / other_coeff;
+            for (const auto &[name, coeff]: other.terms) {
+                terms[name] -= factor * coeff;
+            }
+            rhs.x -= factor * other.rhs.x;
+            rhs.y -= factor * other.rhs.y;
+            terms.erase(var);
+            erase_if(terms, [](const auto &entry) {
+                return std::abs(entry.second) <= EPS;
+            });
+        }
+    };
+
+
+    struct At {
+        string_view z;
+        Point point;
+        bool operator==(const At &) const = default;
+    };
+    struct From {
+        string_view z;
+        Point offset;
+        string_view s;
+        bool operator==(const From &) const = default;
+    };
+    struct Between {
+        string_view z;
+        string_view a;
+        string_view b;
+        bool operator==(const Between &) const = default;
+    };
+    using Instruction = variant<At, From, Between>;
+
+
+
 }
 template<>
 struct std::formatter<Point> : std::formatter<std::string> {
@@ -79,7 +128,7 @@ struct std::formatter<Foint> : std::formatter<std::string> {
         return std::format_to(ctx.out(), "({}, {})", p.x, p.y);
     }
 };
-Point find_goal(string goal, map<string, Point> locations,
+static Point find_goal(const string& goal, map<string, Point> locations,
                 map<string, pair<string, Point> > offsets,
                 map<string, pair<string, string> > mid_points) {
     stack<string> goals;
@@ -138,8 +187,8 @@ Point find_goal(string goal, map<string, Point> locations,
         // println("reach bottom of goal search loop without any new deductions, current goal: {}", top);
         // println("locations[{}] yields {}", top, (locations.contains(top)? "found":"not found" ) );
         // println("offsets[{}] yields {}", top, offsets.contains(top)?"found":"not found");
-        for (auto [key,v_pair]: offsets) {
-            string o = v_pair.first;
+        for (const auto&[fst, snd]: offsets | views::values) {
+            string o = fst;
             if (top == o) {
                 // println("\toffsets[{}] = ({},{})", key, v_pair.first, v_pair.second);
                 // println("\t\t have offset that refers to {}. offsets[{}]={} ",key,o, v_pair.second);
@@ -164,110 +213,17 @@ string day07_part_1(const string &filename) {
         } else if (parts[2] == "between") {
             mid_points[string(parts[0])] = pair<string, string>(parts[3], parts[5]);
         } else {
-            // println("offset \t {}", input);
-            Point off = Point(parts[2]);
+            auto off = Point(parts[2]);
             string offset_label = string(parts[4]);
             string base_label = string(parts[0]);
             offsets[base_label] = pair<string, Point>(offset_label, off);
-            // offsets[string(parts[0])] = pair<string, Point>(parts[4], Point(parts[2]));
         }
     }
-    // println("locations: {}", locations.size());
-    // println("offsets: {}", offsets.size());
-    // println("mid_points: {}", mid_points.size());
     Point shovel = find_goal(PART_1_GOAL, locations, offsets, mid_points);
     return format("{},{}", shovel.x, shovel.y);
 }
-struct At {
-    string_view z;
-    Point point;
-    bool operator==(const At &) const = default;
-};
-struct From {
-    string_view z;
-    Point offset;
-    string_view s;
-    bool operator==(const From &) const = default;
-};
-struct Between {
-    string_view z;
-    string_view a;
-    string_view b;
-    bool operator==(const Between &) const = default;
-};
-using Instruction = variant<At, From, Between>;
-using Graph = map<string_view, set<Instruction> >;
-
-struct Equation {
-    map<string_view, double> terms;
-    Foint rhs;
-    void eliminate(string_view var, const Equation& other)
-    {
-        auto mine_it = terms.find(var);
-        if (mine_it == terms.end()) {
-            return;
-        }
-
-        if (this == &other) {
-            throw std::logic_error("Cannot eliminate equation using itself");
-        }
-
-        const double mine = mine_it->second;
-        const double other_coeff = other.terms.at(var);
-
-        if (std::abs(other_coeff) <= EPS) {
-            throw std::runtime_error("Invalid pivot coefficient");
-        }
-
-        const double factor = mine / other_coeff;
-
-        for (const auto& [name, coeff] : other.terms) {
-            terms[name] -= factor * coeff;
-        }
-
-        rhs.x -= factor * other.rhs.x;
-        rhs.y -= factor * other.rhs.y;
-        terms.erase(var);
-        erase_if(terms, [](const auto& entry) {
-            return std::abs(entry.second) <= EPS;
-        });
-    }
 
 
-};
-
-
-// Equation make_equation(const Instruction& ins)
-// {
-//     return std::visit([](const auto& i) -> Equation {
-//         using T = std::decay_t<decltype(i)>;
-//
-//         if constexpr (std::is_same_v<T, At>) {
-//             return {
-//                 {{i.z, 1.0}},
-//                 {
-//                     static_cast<double>(i.point.x),
-//                     static_cast<double>(i.point.y)
-//                 }
-//             };
-//         }
-//         else if constexpr (std::is_same_v<T, From>) {
-//             return {
-//                 {{i.z, 1.0}, {i.s, -1.0}},
-//                 {
-//                     static_cast<double>(i.point.x),
-//                     static_cast<double>(i.point.y)
-//                 }
-//             };
-//         }
-//         else if constexpr (std::is_same_v<T, Between>) {
-//             return {
-//                 {{i.z, 2.0}, {i.a, -1.0}, {i.b, -1.0}},
-//                 {0.0, 0.0}
-//             };
-//         }
-//     }, ins);
-// }
 
 
 static Equation convertInstructionToEquation(const variant<At, From, Between> &instruction) {
@@ -286,45 +242,13 @@ static Equation convertInstructionToEquation(const variant<At, From, Between> &i
         terms[between->b] -= 1.0;
         rhs = Foint(0.0, 0.0);
     }
-
     // Remove zero coefficients.
-    std::erase_if(terms, [](const auto& entry) {
+    std::erase_if(terms, [](const auto &entry) {
         return entry.second == 0.0;
     });
-
     return Equation(terms, rhs);
 }
-int check_answer(vector<Instruction> instruct_list, unordered_map<string_view, Equation> solved) {
-   int checked = 0, skipped = 0, bad = 0;
-        for (const auto &ins : instruct_list) {
-            const Equation eq = convertInstructionToEquation(ins);   // fresh, unreduced
-            double sx = 0, sy = 0;
-            bool known = true;
-            for (const auto &[name, coeff] : eq.terms) {
-                const auto p = solved.find(name);
-                if (p == solved.end() || p->second.terms.size() != 1) {
-                    known = false;                  // this point isn't pinned down
-                    break;
-                }
-                const double scale = p->second.terms.at(name);
-                sx += coeff * p->second.rhs.x / scale;
-                sy += coeff * p->second.rhs.y / scale;
-            }
-            if (!known) {
-                ++skipped;
-                continue;
-            }
-            ++checked;
-            if (std::abs(sx - eq.rhs.x) > 1e-6 || std::abs(sy - eq.rhs.y) > 1e-6) {
-                ++bad;
-            }
-        }
-        std::println("checked: {}, skipped: {}, bad: {}", checked, skipped, bad);
-        return bad;
 
-
-
-}
 string day07_part_2(const string &filename) {
     ifstream in_file(filename);
     string read_input;
@@ -332,14 +256,11 @@ string day07_part_2(const string &filename) {
     multimap<string, pair<string, Point> > offsets;
     multimap<string, pair<string, string> > mid_points;
     vector<Instruction> instruct_list;
-
     vector<string> input_lines;
     while (getline(in_file, read_input)) {
         input_lines.push_back(read_input);
     }
-
-    for (const auto input: input_lines)
-    {
+    for (const auto& input: input_lines) {
         vector<string_view> parts = split(input, ' ');
         if (parts[2] == "at") {
             locations.emplace(parts[0], Point(parts[3]));
@@ -347,14 +268,12 @@ string day07_part_2(const string &filename) {
             mid_points.emplace(parts[0], pair<string, string>(parts[3], parts[5]));
         } else {
             // println("offset \t {}", input);
-            Point off = Point(parts[2]);
+            auto off = Point(parts[2]);
             string offset_label = string(parts[4]);
             string base_label = string(parts[0]);
             offsets.emplace(base_label, pair<string, Point>(offset_label, off));
         }
-
     }
-
     for (const auto &[z, point]: locations) {
         Instruction ins = At{z, point};
         //println("At(z:{}, point:{})", z, point);
@@ -372,20 +291,14 @@ string day07_part_2(const string &filename) {
         //println("z: {} Between a:{} b:{}", z, a, b);
         instruct_list.push_back(ins);
     }
-    println("instruction count: {}", instruct_list.size());
-
-    for (const auto& ins : instruct_list) {
+    for (const auto &ins: instruct_list) {
         const Equation eq = convertInstructionToEquation(ins);
-
         // for (const auto& [name, coeff] : eq.terms) {
         //     print("{}: {}  ", name, coeff);
         // }
         //
         // println("= ({}, {})", eq.rhs.x, eq.rhs.y);
     }
-
-
-
     unordered_map<string_view, Equation> solved;
     for (const auto &ins: instruct_list) {
         Equation eq = convertInstructionToEquation(ins);
@@ -397,78 +310,24 @@ string day07_part_2(const string &filename) {
         }
         const auto pivot = eq.terms.begin()->first;
         //println("Pivot: {}", pivot);
-
-        for (const auto& [name, coeff] : eq.terms) {
+        for ([[maybe_unused]] const auto &[name, coeff]: eq.terms) {
             //print("{}: {}  ", name, coeff);
         }
-
         //println("= ({}, {})", eq.rhs.x, eq.rhs.y);
-
-
-        for (auto &[known_pivot, known]: solved) {
+        for (auto &known: solved | views::values) {
             known.eliminate(pivot, eq);
         }
         solved.insert_or_assign(pivot, std::move(eq));
     }
-
-
-
-    const auto it = solved.find("X");
-
+    const auto it = solved.find(PART_2_GOAL);
     if (it == solved.end()) {
         throw std::runtime_error("X missing from solved");
     }
-
-    const auto& row = it->second;
-
-    println("Final equation:");
-
-    for (const auto& [name, coeff] : row.terms) {
-        //println("  [{}] = {}", name, coeff);
-    }
-
-    println("RHS: ({}, {})", row.rhs.x, row.rhs.y);
-
-    const auto scale_it = row.terms.find("X");
-
-
-
-
-
-    if (scale_it == row.terms.end()) {
-        throw std::runtime_error("X missing from equation terms");
-    }
-
-
-
-
-    const double scale = row.terms.at("X");
-
-    const int64_t x = static_cast<int64_t>(
-        std::round(row.rhs.x / scale));
-        println("diff x ({}) to row.rhs.x/scale ({}) : {}", x,row.rhs.x / scale, static_cast<double>(x) - (row.rhs.x / scale) );
-
-
-    const int64_t y = static_cast<int64_t>(
-        std::round(row.rhs.y / scale));
-    println("diff y ({}) to row.rhs.y/scale ({}) : {}", y,row.rhs.y / scale, static_cast<double>(y) - (row.rhs.y / scale) );
-    println("{}", std::format("final : {},{}", x, y));
-
-
-    //
-    // const double scale = scale_it->second;
-    //
-    // // Calculate the coordinates.
-    // const int64_t x = static_cast<int64_t>(
-    //     std::round(row.rhs.x / scale));
-    //
-    // const int64_t y = static_cast<int64_t>(
-    //     std::round(row.rhs.y / scale));
-    //
-    //
+    const auto &row = it->second;
+    const double scale = row.terms.at(PART_2_GOAL);
+    const auto x = static_cast<int64_t>(std::round(row.rhs.x / scale));
+    const auto y = static_cast<int64_t>(std::round(row.rhs.y / scale));
     return std::format("{},{}", x, y);
-
-
 }
 bool day07_part1_test() {
     bool all_passed = true;
@@ -512,24 +371,24 @@ void day07() {
     cout << std::right << "------------------------------------------------------------------------------------------";
     cout << endl;
 #ifdef TEST
-    // day07_part1_test();
+    day07_part1_test();
 #else
-    // cout.width(ANSWER_FIELD_WIDTH);
-    // cout << std::right << "part 1: ";
-    // string filename_p1 = day_07_input_p1_file;
-    // string answer_part_1;
-    // {
-    //     auto start = chrono::steady_clock::now();
-    //     answer_part_1 = day07_part_1(filename_p1);
-    //     auto end = chrono::steady_clock::now();
-    //     cout.width(ANSWER_FIELD_WIDTH);
-    //     cout << std::right << answer_part_1;
-    //     print_execution_time(start, end);
-    // }
-    // if (answer_part_1 != DAY_07_PART_1_ANSWER) {
-    //     cout << "\n\t\tDay 7, Part 1, answer is WRONG. Expected: \"" << DAY_07_PART_1_ANSWER
-    //             << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
-    // }
+    cout.width(ANSWER_FIELD_WIDTH);
+    cout << std::right << "part 1: ";
+    string filename_p1 = day_07_input_p1_file;
+    string answer_part_1;
+    {
+        auto start = chrono::steady_clock::now();
+        answer_part_1 = day07_part_1(filename_p1);
+        auto end = chrono::steady_clock::now();
+        cout.width(ANSWER_FIELD_WIDTH);
+        cout << std::right << answer_part_1;
+        print_execution_time(start, end);
+    }
+    if (answer_part_1 != DAY_07_PART_1_ANSWER) {
+        cout << "\n\t\tDay 7, Part 1, answer is WRONG. Expected: \"" << DAY_07_PART_1_ANSWER
+                << "\", Received \"" << answer_part_1 << "\"" << endl << endl;
+    }
 #endif
 #ifdef TEST
     day07_part2_test();
