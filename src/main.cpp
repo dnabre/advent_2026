@@ -18,6 +18,7 @@ int main() {
     day08();
     day11();
 #endif
+
     day09();
 // #ifdef TIME_ALL
      // day09();
@@ -35,4 +36,4 @@ int main() {
 
     return 0;
 
-}
+
