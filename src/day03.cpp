@@ -62,8 +62,8 @@ string day03_part_1(const string &filename) {
 string day03_part_2(const string &filename) {
     vector<string> grid = array2DFromFile(filename);
 
-    size_t height = grid.size();
-    size_t width = grid[0].size();
+    auto  height = static_cast<int64_t>(grid.size());
+    auto width =static_cast<int64_t>( grid[0].size());
     size_t squares = 0;
     vector<Point> trees;
     for (int64_t y = 0; y < height; y++) {
