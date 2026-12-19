@@ -80,7 +80,7 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
     <td><a href="https://adventofcode.com/2026/day/10">Day 10: Icy Expanse</a></td>
     <td>State Search</td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day10.cpp"> *</a></td>
-    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day10.cpp"> </a></td>
+    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day10.cpp">* </a></td>
   </tr>
 
   <tr>
