@@ -26,6 +26,7 @@ int32_t parse_int32(string_view s) {
     from_chars(first, last, value);
     return value;
 }
+
 vector<string> array2DFromFile(const string &filename) {
     vector<string> result;
     ifstream in_file(filename);
@@ -38,6 +39,22 @@ vector<string> array2DFromFile(const string &filename) {
     }
     return result;
 }
+
+vector<vector<string>> multi_array2DFromFile(const string &filename) {
+    vector<vector<string>> all_grids;
+    vector<string> grid;
+    ifstream in_file(filename);
+    if (!in_file) {
+        throw runtime_error("Unable to open file: " + filename);
+    }
+    string line;
+    while (getline(in_file, line)) {
+        grid.push_back(line);
+    }
+    return all_grids;
+}
+
+
 vector<string_view> split(string_view input, char delimiter) {
     vector<string_view> parts;
     while (true) {

@@ -1,37 +1,157 @@
-#include <chrono>
-#include <map>
 #include <ostream>
 #include <ranges>
-
-
-
+#include <format>
 #include "days.h"
 #include "util.h"
-
-
 constexpr string_view DAY_10_PART_1_ANSWER = "17147,16737";
 constexpr string_view DAY_10_PART_2_ANSWER = "33,41";
-
-
-// #define TEST
-
+#define TEST
+using i64 = int64_t;
+constexpr char START_SYMBOL = '@';
+constexpr char END_SYMBOL = 'S';
+namespace {
+    struct Coord {
+        i64 r;
+        i64 c;
+        Coord(i64 i_r, i64 i_c) {
+            r = i_r;
+            c = i_c;
+        }
+        Coord operator+(const Coord &other) const {
+            return {r + other.r, c + other.c};
+        }
+        friend bool operator==(const Coord &lhs, const Coord &rhs) {
+            return lhs.r == rhs.r
+                   && lhs.c == rhs.c;
+        }
+        friend bool operator!=(const Coord &lhs, const Coord &rhs) {
+            return !(lhs == rhs);
+        }
+        friend bool operator<(const Coord &lhs, const Coord &rhs) {
+            if (lhs.r < rhs.r)
+                return true;
+            if (rhs.r < lhs.r)
+                return false;
+            return lhs.c < rhs.c;
+        }
+        friend bool operator<=(const Coord &lhs, const Coord &rhs) {
+            return !(rhs < lhs);
+        }
+        friend bool operator>(const Coord &lhs, const Coord &rhs) {
+            return rhs < lhs;
+        }
+        friend bool operator>=(const Coord &lhs, const Coord &rhs) {
+            return !(lhs < rhs);
+        }
+    };
+    struct State {
+        Coord p;
+        i64 steps = 0;
+        State(Coord np) : p(np) {
+        };
+        State(Coord np, i64 n) : p(np), steps(n) {
+        };
+    };
+}
+vector<Coord> compass = {{-1, 0}, {0, 1}, {0, -1}, {1, 0},};
+template<>
+struct std::formatter<Coord> : std::formatter<std::string> {
+    template<typename FormatContext>
+    auto format(Coord const &coord, FormatContext &ctx) const {
+        return std::format_to(
+            ctx.out(), "({}, {})", coord.r, coord.c
+        );
+    }
+};
+template<typename T, typename Alloc>
+struct std::formatter<std::vector<T, Alloc> >
+        : std::range_formatter<T> {
+};
+static bool ok(Coord np, const vector<string> &grid) {
+    if ((np.r < 0)
+        || (np.c < 0)
+        || (np.r >= static_cast<i64>(grid.size()))
+        || (np.c >= static_cast<i64>(grid[0].size()))) {
+        return false;
+    }
+    if (grid[np.r][np.c] == '#') {
+        return false;
+    }
+    return true;
+}
+static i64 search(const vector<string> &grid, Coord c_start) {
+    int64_t rows = static_cast<int64_t>(grid.size());
+    int64_t cols = static_cast<int64_t>(grid[0].size());
+    set<Coord> visited;
+    State start = {c_start};
+    deque<State> queue;
+    queue.push_back(start);
+    while (!queue.empty()) {
+        State cur = queue.front();
+        queue.pop_front();
+        // expand State cur
+        for (Coord o: compass) {
+            Coord np = cur.p + o;
+            if (visited.contains(np)) {
+                continue;
+            }
+            if (!ok(np, grid)) {
+                continue;
+            }
+            if (grid[np.r][np.c] == END_SYMBOL) {
+                return cur.steps + 1;
+            }
+            visited.insert(np);
+            State ns = {np, cur.steps + 1};
+            queue.push_back(ns);
+        }
+    }
+    return -1;
+}
 string day10_part_1(const string &filename) {
     ifstream in_file(filename);
+    println("\n{}", filename);
     string input;
-
+    vector<string> grid = array2DFromFile(filename);
+    int64_t rows = static_cast<int64_t>(grid.size());
+    int64_t cols = static_cast<int64_t>(grid[0].size());
+    // print_grid(grid);
+    println("rows: {}, cols: {}", rows, cols);
+    vector<Coord> robots;
+    vector<Coord> shelters;
+    for (i64 r = 0; r < rows; r++) {
+        for (i64 c = 0; c < cols; c++) {
+            char ch = grid[r][c];
+            if (ch == START_SYMBOL) {
+                robots.push_back(Coord{r, c});
+            }
+            if (ch == END_SYMBOL) {
+                shelters.push_back(Coord{r, c});
+            }
+            print("{}", ch);
+        }
+        println();
+    }
+    i64 step_sum = 0;
+    for (Coord p: robots) {
+        i64 steps = search(grid, p);
+        if (steps == -1) {
+            println("search from {} to \'{}\' failed", p, END_SYMBOL);
+            return "error";
+        } else {
+            println("search from {} to \'{}\': {}", p, END_SYMBOL, steps);
+            step_sum += steps;
+        }
+    }
     string answer = "empty";
-    return answer;
+    return to_string(step_sum);
 }
-
-
-
 string day10_part_2(const string &filename) {
     ifstream in_file(filename);
     string input;
     string answer = "empty";
     return answer;
 }
-
 bool day10_part1_test() {
     bool all_passed = true;
     {
@@ -85,7 +205,7 @@ void day10() {
         auto end = chrono::steady_clock::now();
         cout.width(ANSWER_FIELD_WIDTH);
         cout << std::right << answer_part_1;
-        print_execution_time(start,end);
+        print_execution_time(start, end);
     }
     if (answer_part_1 != DAY_10_PART_1_ANSWER) {
         cout << "\n\t\tDay 2, Part 1, answer is WRONG. Expected: \"" << DAY_10_PART_1_ANSWER
@@ -104,7 +224,7 @@ void day10() {
         auto end = chrono::steady_clock::now();
         cout.width(ANSWER_FIELD_WIDTH);
         cout << std::right << answer_part_2;
-        print_execution_time(start,end);
+        print_execution_time(start, end);
     }
     if (answer_part_2 != DAY_10_PART_2_ANSWER) {
         cout << "\n\t\tDay 2, Part 2, answer is WRONG. Expected: \"" << DAY_10_PART_2_ANSWER

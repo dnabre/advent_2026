@@ -5,8 +5,7 @@
 // #define TIME_ALL
 
 int main() {
-
-    #ifdef TIME_ALL
+#ifdef TIME_ALL
     auto start = chrono::steady_clock::now();
     day01();
     day02();
@@ -19,21 +18,22 @@ int main() {
     day11();
 #endif
 
-    day09();
-// #ifdef TIME_ALL
-     // day09();
-     // day10();
-     // day12();
-// #endif
+    day10();
+    // #ifdef TIME_ALL
+    // day09();
+    // day10();
+    // day12();
+    // #endif
 
 #ifdef TIME_ALL
 
-        auto end = chrono::steady_clock::now();
+    auto end = chrono::steady_clock::now();
     print_execution_time(start,end,true);
 
 #endif
 
 
     return 0;
+}
 
 

@@ -27,7 +27,7 @@ void print_grid(const Grid& grid) {
     for (size_t y = 0; y < height; y++) {
         for (size_t x = 0; x < width; x++) {
 
-            print("{:4} ", grid[y][x]);
+            print("{} ", grid[y][x]);
         }
         println("");
     }
