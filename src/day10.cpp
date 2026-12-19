@@ -1,6 +1,8 @@
 #include <ostream>
 #include <ranges>
 #include <format>
+#include <queue>
+
 #include "days.h"
 #include "util.h"
 constexpr string_view DAY_10_PART_1_ANSWER = "31990333440";
@@ -16,6 +18,10 @@ namespace {
         Coord(i64 i_r, i64 i_c) {
             r = i_r;
             c = i_c;
+        }
+
+        i64 L2(const Coord& other) const {
+            return abs(r - other.r) + abs(c - other.c);
         }
         Coord operator+(const Coord &other) const {
             return {r + other.r, c + other.c};
@@ -66,11 +72,20 @@ namespace {
     struct State2 {
         vector<Coord> ps;
         i64 steps = 0;
-        State2(vector<Coord> pts) : ps(pts) {
+        i64 priority;
+        // State2(vector<Coord> pts) : ps(pts) {
+        // }
+        State2(vector<Coord> pts, i64 ss, i64 pr) : ps(pts), steps(ss),priority(pr) {
         }
-        State2(vector<Coord> pts, i64 ss) : ps(pts), steps(ss) {
+
+    };
+    struct State2Compare {
+        bool operator()(const State2& a, const State2& b) const {
+            return a.priority > b.priority;
         }
     };
+
+
     struct StateDebug2 {
         vector<Coord> ps;
         i64 steps = 0;
@@ -101,6 +116,9 @@ template<typename T, typename Alloc>
 struct std::formatter<std::vector<T, Alloc> >
         : std::range_formatter<T> {
 };
+
+
+
 static bool ok(Coord np, const vector<string> &grid) {
     if ((np.r < 0)
         || (np.c < 0)
@@ -179,19 +197,55 @@ static i64 search_p1(const vector<string> &grid, Coord c_start) {
     }
     return -1;
 }
-static i64 search_p2(const vector<string> &grid, const vector<Coord> &coords) {
-    set<vector<Coord> > visited;
-    StateDebug2 start = {coords};
-    deque<StateDebug2> queue;
+
+
+static Coord find_shelter_from(const vector<string> &grid, Coord c_start) {
+    set<Coord> visited;
+    State start = {c_start};
+    deque<State> queue;
     queue.push_back(start);
     while (!queue.empty()) {
-        // println("queue length: {}, visited: {}", queue.size(), visited.size());
-        StateDebug2 cur = queue.front();
+        State cur = queue.front();
         queue.pop_front();
-        // for (Coord o: compass) {
-        for (pair<Coord, string> q: compass_d) {
-            Coord o = q.first;
-            string dir = q.second;
+        for (Coord o: compass) {
+            Coord np = cur.p + o;
+            if (visited.contains(np)) {
+                continue;
+            }
+            if (!ok(np, grid)) {
+                continue;
+            }
+            if (grid[np.r][np.c] == END_SYMBOL) {
+                return np;
+            }
+            visited.insert(np);
+            State ns = {np, cur.steps + 1,};
+            queue.push_back(ns);
+        }
+    }
+    return c_start;
+}
+
+
+static i64 search_p2(const vector<string> &grid, const vector<Coord> &coords, const vector<Coord>& shelters) {
+    set<vector<Coord> > visited;
+    State2 start = {coords, 0,0};
+    // deque<State2> queue;
+
+    std::priority_queue<State2, std::vector<State2>, State2Compare> pq;
+    pq.push(start);
+    // queue.push_back(start);
+    i64 processed_count=0;
+    while (!pq.empty()) {
+        processed_count++;
+        // println("queue length: {}, visited: {}", queue.size(), visited.size());
+        State2 cur = pq.top();
+        pq.pop();
+        // queue.pop_front();
+        for (Coord o: compass) {
+        // for (pair<Coord, string> q: compass_d) {
+            // Coord o = q.first;
+            // string dir = q.second;
             // println("expanding from {}",o );
             vector<Coord> np;
             bool moved = false;
@@ -211,26 +265,43 @@ static i64 search_p2(const vector<string> &grid, const vector<Coord> &coords) {
                 continue;
             }
             bool all_home = true;
-            // print("Checking if everybody home:  ");
-            for (Coord hp: np) {
-                bool is_home = (grid[hp.r][hp.c] == END_SYMBOL);
-                // print(" {}:{}, ", hp, is_home);
-                all_home = all_home && is_home;
+            for (size_t i=0 ; i < np.size() ; i++) {
+                if (np[i] != shelters[i]) {
+                    all_home = false;
+                    break;
+                }
             }
+
+            // print("Checking if everybody home:  ");
+            // for (Coord hp: np) {
+            //     bool is_home = (grid[hp.r][hp.c] == END_SYMBOL);
+            //     // print(" {}:{}, ", hp, is_home);
+            //     all_home = all_home && is_home;
+            // }
             // println("\t\t  everybody? {}", all_home);
             if (all_home) {
                 // println("everyone is home");
-                string n_debug = cur.debug + dir;
-                println("\t moves: {} \t\t {}", n_debug, n_debug.size());
+                // string n_debug = cur.debug + dir;
+                // println("\t moves: {} \t\t {}", n_debug, n_debug.size());
+                println("\t p: {} \t", processed_count);
                 return cur.steps + 1;
             }
             visited.insert(np);
-            StateDebug2 ns = {np, cur.steps + 1, cur.debug + dir};
-            queue.push_back(ns);
+            i64 estimate_distance_left = np[0].L2(shelters[0]);
+            for (size_t i=1; i < np.size(); i++) {
+                i64 l2 = np[i].L2(shelters[i]);
+
+                estimate_distance_left = min(estimate_distance_left, l2);
+            }
+
+
+            State2 ns = {np, cur.steps + 1,cur.steps+1 +estimate_distance_left};
+            pq.push(ns);
         }
     }
     return -1;
 }
+
 string day10_part_1(const string &filename) {
     i64 step_product = 1;
     auto all_grids = multi_array2DFromFile(filename);
@@ -264,16 +335,17 @@ string day10_part_1(const string &filename) {
     }
     return to_string(step_product);
 }
+
 string day10_part_2(const string &filename) {
     i64 step_product = 1;
     auto all_grids = multi_array2DFromFile(filename);
-    // for (auto grid: all_grids)
-    // for (auto grid: all_grids)
-    auto grid = all_grids[0];
+    size_t gcount = 0;
+    for (auto grid: all_grids)
+    // auto grid = all_grids[0];
     {
         i64 rows = static_cast<i64>(grid.size());
         i64 cols = static_cast<i64>(grid[0].size());
-        // println("rows: {} \t cols: {}", rows, cols);
+
         vector<Coord> robots;
         vector<Coord> shelters;
         for (i64 r = 0; r < rows; r++) {
@@ -287,10 +359,22 @@ string day10_part_2(const string &filename) {
                 }
             }
         }
+
+
+        println("grid[{}], rows: {} \t cols: {} \t robots: {}",gcount, rows, cols, robots.size());
+        vector<Coord> shelters_for_each;
+        for (Coord r_start: robots) {
+            Coord sh = find_shelter_from(grid,r_start);
+            println("\t found shelter {} for robot {}", sh, r_start);
+            shelters_for_each.emplace_back(sh);
+        }
+
+
+
         i64 step_sum = 0;
         // println("\nrobots: {}", robots);
         // println("homes: {}", shelters);
-        i64 steps = search_p2(grid, robots);
+        i64 steps = search_p2(grid, robots, shelters_for_each);
         if (steps == -1) {
             println("\tsearch from {} to \'{}\' failed", robots, END_SYMBOL);
             return "error";
@@ -298,6 +382,7 @@ string day10_part_2(const string &filename) {
             step_sum += steps;
         }
         step_product *= step_sum;
+        gcount++;
     }
     return to_string(step_product);
 }
@@ -324,8 +409,8 @@ bool day10_part2_test() {
     println("\n testing part 2:");
     bool all_passed = true;
     {
-        // for (auto [filename, expected_result]: day_10_tests_p2) {
-        auto [filename, expected_result] = day_10_tests_p2[0];
+        for (auto [filename, expected_result]: day_10_tests_p2)
+        // auto [filename, expected_result] = day_10_tests_p2[0];
         {
             string a = day10_part_2(filename);
             bool passed = (a == expected_result);

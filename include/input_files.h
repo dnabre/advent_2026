@@ -162,6 +162,7 @@ constexpr array day_10_tests_p2{
     pair{"inputs/2026/day_10_test_p2_02.txt", "16"},
     pair{"inputs/2026/day_10_test_p2_03.txt", "34"},
     pair{"inputs/2026/day_10_test_p2_04.txt", "11424"},
+    pair{"inputs/2026/day_10_test_p2_05.txt", "11424"},
     // pair{"inputs/2026/day_10_input_02.txt", "31990333440"},
 };
 
