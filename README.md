@@ -86,7 +86,7 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
   <tr>
     <td><a href="https://adventofcode.com/2026/day/11">Day 11: Sprawling Warehouse</a></td>
     <td>VM with tracing execution backwards</td>
-    <td>*<a href="https://github.com/dnabre/advent_2026/blob/master/src/day11.cpp"> </a></td>
+    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day11.cpp">* </a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day11.cpp">* </a></td>
   </tr>
   <tr>
