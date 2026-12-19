@@ -1,5 +1,6 @@
 #include "util.h"
 #include <charconv>
+#include <ranges>
 
 #include "days.h"
 optional<int64_t> parse_int64(string_view str) {
@@ -39,18 +40,31 @@ vector<string> array2DFromFile(const string &filename) {
     }
     return result;
 }
-
-vector<vector<string>> multi_array2DFromFile(const string &filename) {
-    vector<vector<string>> all_grids;
-    vector<string> grid;
+vector<vector<string>> multi_array2DFromFile(const string& filename) {
     ifstream in_file(filename);
     if (!in_file) {
         throw runtime_error("Unable to open file: " + filename);
     }
+
+    vector<vector<string>> all_grids;
+    vector<string> grid;
     string line;
+
     while (getline(in_file, line)) {
-        grid.push_back(line);
+        if (line.empty()) {
+            if (!grid.empty()) {
+                all_grids.emplace_back(std::move(grid));
+                grid.clear();
+            }
+        } else {
+            grid.emplace_back(std::move(line));
+        }
     }
+
+    if (!grid.empty()) {
+        all_grids.emplace_back(std::move(grid));
+    }
+
     return all_grids;
 }
 

@@ -17,6 +17,8 @@ int32_t parse_int32(string_view ) ;
 
 
 vector<string> array2DFromFile(const string&);
+vector<vector<string>> multi_array2DFromFile(const string &filename);
+
 
 template <typename Grid>
 void print_grid(const Grid& grid) {

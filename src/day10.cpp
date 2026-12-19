@@ -3,9 +3,9 @@
 #include <format>
 #include "days.h"
 #include "util.h"
-constexpr string_view DAY_10_PART_1_ANSWER = "17147,16737";
+constexpr string_view DAY_10_PART_1_ANSWER = "31990333440";
 constexpr string_view DAY_10_PART_2_ANSWER = "33,41";
-#define TEST
+// #define TEST
 using i64 = int64_t;
 constexpr char START_SYMBOL = '@';
 constexpr char END_SYMBOL = 'S';
@@ -109,42 +109,44 @@ static i64 search(const vector<string> &grid, Coord c_start) {
     return -1;
 }
 string day10_part_1(const string &filename) {
-    ifstream in_file(filename);
-    println("\n{}", filename);
-    string input;
-    vector<string> grid = array2DFromFile(filename);
-    int64_t rows = static_cast<int64_t>(grid.size());
-    int64_t cols = static_cast<int64_t>(grid[0].size());
-    // print_grid(grid);
-    println("rows: {}, cols: {}", rows, cols);
-    vector<Coord> robots;
-    vector<Coord> shelters;
-    for (i64 r = 0; r < rows; r++) {
-        for (i64 c = 0; c < cols; c++) {
-            char ch = grid[r][c];
-            if (ch == START_SYMBOL) {
-                robots.push_back(Coord{r, c});
+    i64 step_product = 1;
+    i64 g_count=0;
+    auto all_grids = multi_array2DFromFile(filename);
+
+    for (auto grid: all_grids) {
+        g_count++;
+        int64_t rows = static_cast<int64_t>(grid.size());
+        int64_t cols = static_cast<int64_t>(grid[0].size());
+
+        vector<Coord> robots;
+        vector<Coord> shelters;
+        for (i64 r = 0; r < rows; r++) {
+            for (i64 c = 0; c < cols; c++) {
+                char ch = grid[r][c];
+                if (ch == START_SYMBOL) {
+                    robots.push_back(Coord{r, c});
+                }
+                if (ch == END_SYMBOL) {
+                    shelters.push_back(Coord{r, c});
+                }
+
             }
-            if (ch == END_SYMBOL) {
-                shelters.push_back(Coord{r, c});
+
+        }
+
+        i64 step_sum = 0;
+        for (Coord p: robots) {
+            if (i64 steps = search(grid, p); steps == -1) {
+                // println("\tsearch from {} to \'{}\' failed", p, END_SYMBOL);
+                return "error";
+            } else {
+                // println("\tsearch from {} to \'{}\': {}", p, END_SYMBOL, steps);
+                step_sum += steps;
             }
-            print("{}", ch);
         }
-        println();
+        step_product *= step_sum;
     }
-    i64 step_sum = 0;
-    for (Coord p: robots) {
-        i64 steps = search(grid, p);
-        if (steps == -1) {
-            println("search from {} to \'{}\' failed", p, END_SYMBOL);
-            return "error";
-        } else {
-            println("search from {} to \'{}\': {}", p, END_SYMBOL, steps);
-            step_sum += steps;
-        }
-    }
-    string answer = "empty";
-    return to_string(step_sum);
+    return to_string(step_product);
 }
 string day10_part_2(const string &filename) {
     ifstream in_file(filename);
