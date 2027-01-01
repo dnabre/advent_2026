@@ -136,16 +136,26 @@ constexpr array day_08_tests_p2{
 
 const string day_08_input_file = "inputs/2026/day_08_input_01.txt";
 
+
+
+const string day_09_p1_input_file = "inputs/2026/day_09_input_01.txt";
+const string day_09_p2_input_file = "inputs/2026/day_09_input_02.txt";
+
 constexpr array day_09_tests_p1{
     pair{"inputs/2026/day_09_test_p1_01.txt", "290521"},
     pair{"inputs/2026/day_09_test_p1_02.txt", "50104"},
     pair{"inputs/2026/day_09_test_p1_03.txt", "1853455"},
+    pair{"inputs/2026/day_09_input_01.txt", "8126432078"},
 };
 constexpr array day_09_tests_p2{
-    pair{"inputs/2026/day_09_test_p2.txt", "unknown"},
+    pair{"inputs/2026/day_09_test_p1_01.txt", "662985"},
+    pair{"inputs/2026/day_09_test_p1_02.txt", "50104"},
+    pair{"inputs/2026/day_09_test_p1_03.txt", "2663193"},
 };
 
-const string day_09_input_file = "inputs/2026/day_09_input_01.txt";
+
+
+
 
 
 const string day_10_p1_input_file = "inputs/2026/day_10_input_01.txt";
