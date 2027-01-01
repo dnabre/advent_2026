@@ -148,9 +148,9 @@ constexpr array day_09_tests_p1{
     pair{"inputs/2026/day_09_input_01.txt", "8126432078"},
 };
 constexpr array day_09_tests_p2{
-    pair{"inputs/2026/day_09_test_p1_01.txt", "662985"},
-    pair{"inputs/2026/day_09_test_p1_02.txt", "50104"},
-    pair{"inputs/2026/day_09_test_p1_03.txt", "2663193"},
+    pair{"inputs/2026/day_09_test_p2_01.txt", "662985"},
+    pair{"inputs/2026/day_09_test_p2_02.txt", "50104"},
+    pair{"inputs/2026/day_09_test_p2_03.txt", "2663193"},
 };
 
 
