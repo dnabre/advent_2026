@@ -71,8 +71,8 @@ Specifically, I'll be targetting C++23. I won't be using modules. Most compilers
 
   <tr>
     <td><a href="https://adventofcode.com/2026/day/9">Day 9: Peaceful Parlor </a></td>
-    <td>Pathing Find in Grid</td>
-    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> </a></td>
+    <td>Inference of Path in Grid</td>
+    <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> *</a></td>
     <td><a href="https://github.com/dnabre/advent_2026/blob/master/src/day09.cpp"> </a></td>
   </tr>
 
