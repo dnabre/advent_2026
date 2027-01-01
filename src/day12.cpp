@@ -6,8 +6,8 @@
 #include "days.h"
 #include "util.h"
 
-constexpr string_view DAY_12_PART_1_ANSWER = "17147,16737";
-constexpr string_view DAY_12_PART_2_ANSWER = "33,41";
+constexpr string_view DAY_12_PART_1_ANSWER = "960252079582618";
+constexpr string_view DAY_12_PART_2_ANSWER = "";
 
 
 // #define TEST
